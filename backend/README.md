@@ -57,7 +57,7 @@ aws cloudformation describe-stacks --region eu-north-1 --stack-name nourvia-prod
 
 Invite users in that Cognito pool, assign the correct role group, and register each user with [scripts/onboard.ps1](scripts/onboard.ps1). Use the same case-sensitive zone ID for partners in the same service area. For example, `Gwalior` matches the current admin's service area.
 
-The frontend sends a Cognito **access token** as the bearer credential. Use [openapi.json](openapi.json) for request fields, roles, and response shapes. Send an `Idempotency-Key` on writes that require it. Reuse the key and request body when retrying the same action.
+The frontend sends a Cognito **access token** as the bearer credential. See the [API route reference](docs/api-routes.md) for roles, workflow steps, and error handling. Use [openapi.json](openapi.json) for exact request fields and response shapes. Send an `Idempotency-Key` on writes and reuse it with the same request when retrying an action.
 
 ## Smoke test after each deployment
 
