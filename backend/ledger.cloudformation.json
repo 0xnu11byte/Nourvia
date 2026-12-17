@@ -1,0 +1,96 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Nourvia DynamoDB ledger only. For an isolated environment without the core starter stack.",
+  "Resources": {
+    "Ledger": {
+      "Type": "AWS::DynamoDB::Table",
+      "Properties": {
+        "BillingMode": "PAY_PER_REQUEST",
+        "KeySchema": [
+          {
+            "AttributeName": "PK",
+            "KeyType": "HASH"
+          },
+          {
+            "AttributeName": "SK",
+            "KeyType": "RANGE"
+          }
+        ],
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "PK",
+            "AttributeType": "S"
+          },
+          {
+            "AttributeName": "SK",
+            "AttributeType": "S"
+          },
+          {
+            "AttributeName": "G1PK",
+            "AttributeType": "S"
+          },
+          {
+            "AttributeName": "G1SK",
+            "AttributeType": "S"
+          },
+          {
+            "AttributeName": "G2PK",
+            "AttributeType": "S"
+          },
+          {
+            "AttributeName": "G2SK",
+            "AttributeType": "S"
+          }
+        ],
+        "GlobalSecondaryIndexes": [
+          {
+            "IndexName": "G1",
+            "KeySchema": [
+              {
+                "AttributeName": "G1PK",
+                "KeyType": "HASH"
+              },
+              {
+                "AttributeName": "G1SK",
+                "KeyType": "RANGE"
+              }
+            ],
+            "Projection": {
+              "ProjectionType": "KEYS_ONLY"
+            }
+          },
+          {
+            "IndexName": "G2",
+            "KeySchema": [
+              {
+                "AttributeName": "G2PK",
+                "KeyType": "HASH"
+              },
+              {
+                "AttributeName": "G2SK",
+                "KeyType": "RANGE"
+              }
+            ],
+            "Projection": {
+              "ProjectionType": "KEYS_ONLY"
+            }
+          }
+        ],
+        "TimeToLiveSpecification": {
+          "AttributeName": "purgeAt",
+          "Enabled": true
+        },
+        "PointInTimeRecoverySpecification": {
+          "PointInTimeRecoveryEnabled": true
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "Table": {
+      "Value": {
+        "Ref": "Ledger"
+      }
+    }
+  }
+}
