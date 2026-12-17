@@ -82,37 +82,3 @@ npm.cmd run build:lambda
 ```
 
 The test suite uses local service doubles. The build writes the Lambda entry point and compiled modules to `dist-lambda/`. For an AWS release, use the deployment script to bundle runtime dependencies and update the stack and Lambda together.
-
-## Connect a frontend
-
-Use the CloudFormation outputs from the same backend stack.
-
-| Frontend config key | Value |
-| --- | --- |
-| `api` | CloudFormation `Endpoint` |
-| `pool` | CloudFormation `PoolId` |
-| `client` | CloudFormation `ClientId` |
-| `region` | AWS region for the deployment |
-
-1. Set the stack’s `FrontendOrigin` to the frontend’s exact HTTPS origin so browser API requests and direct evidence uploads can use CORS.
-2. Onboard each user with the correct Cognito group and Nourvia organization membership. Use the same case-sensitive service-area ID for partners operating together.
-3. Send the Cognito access token as `Authorization: Bearer <token>` on application routes. On writes, send an `Idempotency-Key` and reuse the same key, URL, and body when retrying.
-4. Open `<backend_url>/docs` after deploying the docs route. It lists all 25 operations with allowed roles, parameters, and schemas. Use `backend/openapi.json` as the contract for frontend integration.
-
-## Staging walkthrough
-
-1. Record comparable kitchen services and show the suggested initial portions and reserve.
-2. Submit a fictional **45-meal** donation with evidence. Show that a held batch cannot be dispatched, then approve the completed record.
-3. Skip a shelter whose demand is filled and allocate **30 meals** and **15 meals** to two open requests. Cancel the first volunteer’s claim before pickup and exercise the replacement flow while the route remains feasible.
-4. Confirm delivery at each shelter. Replay a receipt and verify the total stays at **45**. Check that a failed second stop preserves the first receipt.
-5. Send a separate recovery-only batch to a compatible facility and verify that collection and processing update their own weight totals.
-
-Before partner rollout, verify live routing, private S3 uploads, organization isolation, expiry handling, and the process for resolving custody holds. The implementation plan also covers scheduled deadline checks, notifications, and the operations map.
-
-## Project references
-
-| Document | What it covers |
-| --- | --- |
-| `Nourvia-Blueprint-v2.1.pdf` | Product vision, pilot scope, review decisions, the 45-meal scenario, and UML activity diagrams |
-| `Nourvia-Implementation-Plan.pdf` | Delivery schedule, data model, AWS setup, AI experiments, and acceptance tests |
-| `Nourvia-Database-Schema.md` | Planned record shapes, access patterns, and transaction invariants. Use the current backend template and OpenAPI contract when integrating. |
