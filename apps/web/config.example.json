@@ -1,1 +1,10 @@
-{"mode":"api","region":"","userPoolId":"","userPoolClientId":"","apiUrl":"","zoneClaim":"","orgClaim":""}
+{
+  "mode": "api",
+  "region": "",
+  "userPoolId": "",
+  "userPoolClientId": "",
+  "apiUrl": "",
+  "zoneClaim": "",
+  "orgClaim": "",
+  "novaEnabled": false
+}

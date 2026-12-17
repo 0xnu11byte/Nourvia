@@ -40,7 +40,7 @@ flowchart TD
 
 | Component | Implementation |
 | --- | --- |
-| Frontend | The plan calls for a mobile-first web app with role-based workspaces and an operations map. Amplify Hosting is the proposed hosting target. |
+| Frontend | Next.js mobile-first web app with six role workspaces, operation maps and a local demo. Amplify Hosting is the proposed hosting target. |
 | API | TypeScript on Node.js 24, packaged for AWS Lambda behind API Gateway HTTP API. The backend validates requests and responses against OpenAPI. |
 | Identity | Amazon Cognito issues access tokens. Nourvia checks role, active organization membership, and service area. |
 | Operational data | DynamoDB stores batches, reviews, shelter requests, plans, trips, allocations, receipts, recovery records, and workflow events. Conditional transactions protect reservations and receipts. |
@@ -55,7 +55,7 @@ The TypeScript API estimates attendance from up to 28 comparable recorded servic
 
 The implementation plan also reports an offline benchmark using **420 simulated dinners**, with 63 held out for final testing. The median baseline had a mean absolute error of **19.54 portions** and the random forest had **8.21 portions**. Both underpredicted on **34 of 63** dinners. These figures describe the synthetic experiment. The deployed API uses the comparable-service percentile baseline.
 
-The roadmap includes Bedrock-assisted photo descriptions for human reviewers and optional Strands orchestration for route proposals. The reviewer owns the approval decision, and the API enforces eligibility, deadlines, and quantities. Evaluate forecast changes with held-out dates, shortages, and excess portions before changing the deployed baseline.
+NOVA adds opt-in Bedrock-assisted visual observations, forecast assistance, and validated operational proposals. The model does not approve food or invent route feasibility. Live Bedrock validation remains pending. The reviewer owns the approval decision, and the API enforces eligibility, deadlines, and quantities. Evaluate forecast changes with held-out dates, shortages, and excess portions before changing the deployed baseline.
 
 ## Project structure
 
@@ -82,3 +82,50 @@ npm.cmd run build:lambda
 ```
 
 The test suite uses local service doubles. The build writes the Lambda entry point and compiled modules to `dist-lambda/`. For an AWS release, use the deployment script to bundle runtime dependencies and update the stack and Lambda together.
+
+## Phase 3 — NOVA operational AI
+
+NOVA is integrated into the six existing workspaces and uses the existing
+workflow engine and API. The landing page and manual workflows are unchanged.
+
+### Run locally (Node.js 24)
+
+```powershell
+cd apps/web
+npm.cmd ci
+npm.cmd run dev
+```
+
+Open http://127.0.0.1:3000, select a demo role and open NOVA. The default
+public configuration is mock mode; no AWS credentials are needed.
+The demo uses the existing shared, fictional replay and does not visually
+classify photos. Switch roles through the demo UI.
+
+To run the backend test suite and a separate local mock API:
+
+```powershell
+cd backend
+npm.cmd ci
+npm.cmd test
+npm.cmd run ai:local
+```
+
+The runner binds 127.0.0.1:8787, accepts only synthetic CLI identities, and never
+connects to the deployed database. It is not the frontend's production API.
+See [AI_SETUP](docs/ai/AI_SETUP.md) for example calls and opt-in Bedrock
+connectivity checks.
+
+Production requires the existing Cognito/organization setup, a configured
+Bedrock model and a CloudFormation/Lambda update. It is disabled by default
+on the backend; live AWS has not been deployed or verified with this archive.
+
+- [Project audit](docs/ai/PROJECT_AUDIT.md)
+- [Architecture](docs/ai/AI_ARCHITECTURE.md)
+- [Setup](docs/ai/AI_SETUP.md)
+- [API contract](docs/ai/AI_API_CONTRACT.md)
+- [Evaluation](docs/ai/AI_EVALUATION.md)
+- [Deployment](docs/ai/AI_DEPLOYMENT.md)
+- [End-to-end demo](docs/ai/AI_DEMO_SCRIPT.md)
+- [Limitations](docs/ai/AI_LIMITATIONS.md)
+- [Future ML interface](docs/ai/ML_INTEGRATION_INTERFACE.md)
+- [Changelog](CHANGELOG.md)

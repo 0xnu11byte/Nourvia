@@ -10,6 +10,7 @@ export type Config = {
   userPoolId: string;
   userPoolClientId: string;
   region: string;
+  novaEnabled?:boolean;
   zoneClaim?: string;
   orgClaim?: string;
 };

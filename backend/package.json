@@ -8,13 +8,19 @@
   },
   "scripts": {
     "build:lambda": "node scripts/build.mjs",
-    "test": "node --experimental-strip-types --test test/*.test.ts"
+    "test": "node --experimental-strip-types --test test/*.test.ts",
+    "ai:local": "node --experimental-strip-types scripts/local-ai.mjs",
+    "ai:check": "node --experimental-strip-types scripts/bedrock-check.mjs"
   },
   "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.1193.0",
     "@aws-sdk/client-cognito-identity-provider": "^3.900.0",
     "@aws-sdk/client-dynamodb": "^3.900.0",
     "@aws-sdk/client-geo-routes": "^3.900.0",
     "@aws-sdk/client-s3": "^3.900.0",
-    "@aws-sdk/s3-request-presigner": "^3.900.0"
+    "@aws-sdk/s3-request-presigner": "^3.900.0",
+    "image-size": "^2.4.0",
+    "jpeg-js": "^0.4.4",
+    "pngjs": "^7.0.0"
   }
 }

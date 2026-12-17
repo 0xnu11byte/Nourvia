@@ -5,6 +5,8 @@ import { region } from "@/lib/region";
 
 import { useState, ComponentType } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
+const DemoNova=dynamic(()=>import("./assistant/DemoNova"),{ssr:false});
 import { RotateCcw, Wifi, WifiOff, Clock3, ArrowLeftRight } from "lucide-react";
 import { Role } from "@/lib/types";
 import { roles, titles, time } from "@/lib/fixtures";
@@ -130,6 +132,7 @@ export default function Shell({
           guidance.
         </p>
       </div>
+      {process.env.NEXT_PUBLIC_NOVA_ENABLED!=="false"&&<DemoNova key={role+":"+actor} role={role} actor={actor}/>}
     </main>
   );
 }

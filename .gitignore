@@ -1,0 +1,22 @@
+# Generated dependency / build artifacts
+node_modules/
+.next/
+out/
+dist-lambda/
+*.tsbuildinfo
+next-env.d.ts
+*.log
+coverage/
+test-results/
+playwright-report/
+backend/nourvia-prod-lambda.zip
+# Local credentials and environment overrides
+.env
+.env.*
+!.env.example
+.aws/
+*.pem
+*.p12
+*.key
+.DS_Store
+Thumbs.db

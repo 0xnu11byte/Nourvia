@@ -124,7 +124,10 @@
                     "cognito-idp:AdminAddUserToGroup"
                   ],
                   "Resource": {
-                    "Fn::GetAtt": ["UserPool", "Arn"]
+                    "Fn::GetAtt": [
+                      "UserPool",
+                      "Arn"
+                    ]
                   }
                 },
                 {
@@ -176,6 +179,41 @@
                   "Resource": {
                     "Fn::Sub": "arn:${AWS::Partition}:geo-routes:${AWS::Region}::provider/default"
                   }
+                },
+                {
+                  "Fn::If": [
+                    "NovaBedrock",
+                    {
+                      "Effect": "Allow",
+                      "Action": "bedrock:InvokeModel",
+                      "Resource": {
+                        "Fn::Split": [
+                          ",",
+                          {
+                            "Fn::Join": [
+                              ",",
+                              [
+                                {
+                                  "Fn::Sub": "arn:${AWS::Partition}:bedrock:${NovaModelRegion}:${AWS::AccountId}:inference-profile/${NovaModelId}"
+                                },
+                                {
+                                  "Fn::Join": [
+                                    ",",
+                                    {
+                                      "Ref": "NovaFoundationResourceArns"
+                                    }
+                                  ]
+                                }
+                              ]
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "Ref": "AWS::NoValue"
+                    }
+                  ]
                 }
               ]
             }
@@ -198,7 +236,7 @@
           ]
         },
         "MemorySize": 512,
-        "Timeout": 24,
+        "Timeout": 28,
         "Code": {
           "ZipFile": "exports.handler = async () => ({\n  statusCode: 503,\n  headers: {'content-type': 'application/json'},\n  body: JSON.stringify({code:'code_pending',message:'Upload the Nourvia TypeScript bundle.'})\n});\n"
         },
@@ -218,6 +256,28 @@
             },
             "NOURVIA_REGISTRATION_ZONE": {
               "Ref": "RegistrationZone"
+            },
+            "NOURVIA_AI_ENABLED": {
+              "Fn::If": [
+                "NovaEnabled",
+                "true",
+                "false"
+              ]
+            },
+            "NOURVIA_AI_MODE": {
+              "Fn::If": [
+                "NovaEnabled",
+                {
+                  "Ref": "NovaMode"
+                },
+                "mock"
+              ]
+            },
+            "NOURVIA_BEDROCK_MODEL_ID": {
+              "Ref": "NovaModelId"
+            },
+            "NOURVIA_BEDROCK_REGION": {
+              "Ref": "NovaModelRegion"
             }
           }
         }
@@ -292,7 +352,8 @@
             "Arn"
           ]
         },
-        "PayloadFormatVersion": "2.0"
+        "PayloadFormatVersion": "2.0",
+        "TimeoutInMillis": 29000
       }
     },
     "AnyProtected": {
@@ -317,37 +378,53 @@
     "LoginRoute": {
       "Type": "AWS::ApiGatewayV2::Route",
       "Properties": {
-        "ApiId": { "Ref": "Api" },
+        "ApiId": {
+          "Ref": "Api"
+        },
         "RouteKey": "POST /auth/login",
         "AuthorizationType": "NONE",
-        "Target": { "Fn::Sub": "integrations/${Proxy}" }
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        }
       }
     },
     "LoginChallengeRoute": {
       "Type": "AWS::ApiGatewayV2::Route",
       "Properties": {
-        "ApiId": { "Ref": "Api" },
+        "ApiId": {
+          "Ref": "Api"
+        },
         "RouteKey": "POST /auth/challenge",
         "AuthorizationType": "NONE",
-        "Target": { "Fn::Sub": "integrations/${Proxy}" }
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        }
       }
     },
     "RegisterRoute": {
       "Type": "AWS::ApiGatewayV2::Route",
       "Properties": {
-        "ApiId": { "Ref": "Api" },
+        "ApiId": {
+          "Ref": "Api"
+        },
         "RouteKey": "POST /auth/register",
         "AuthorizationType": "NONE",
-        "Target": { "Fn::Sub": "integrations/${Proxy}" }
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        }
       }
     },
     "RegisterConfirmationRoute": {
       "Type": "AWS::ApiGatewayV2::Route",
       "Properties": {
-        "ApiId": { "Ref": "Api" },
+        "ApiId": {
+          "Ref": "Api"
+        },
         "RouteKey": "POST /auth/register/confirm",
         "AuthorizationType": "NONE",
-        "Target": { "Fn::Sub": "integrations/${Proxy}" }
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        }
       }
     },
     "CorsPreflightRoute": {
@@ -413,7 +490,9 @@
         "AdminCreateUserConfig": {
           "AllowAdminCreateUserOnly": false
         },
-        "AutoVerifiedAttributes": ["email"],
+        "AutoVerifiedAttributes": [
+          "email"
+        ],
         "UsernameConfiguration": {
           "CaseSensitive": false
         },
@@ -634,6 +713,51 @@
       "Description": "Exact hosted frontend origin, with no trailing slash",
       "AllowedPattern": "https://[a-zA-Z0-9.-]+",
       "Default": "https://example.invalid"
+    },
+    "NovaMode": {
+      "Type": "String",
+      "Default": "disabled",
+      "AllowedValues": [
+        "disabled",
+        "mock",
+        "bedrock"
+      ]
+    },
+    "NovaModelId": {
+      "Type": "String",
+      "Default": "eu.amazon.nova-lite-v1:0",
+      "AllowedPattern": "[A-Za-z0-9._:-]+"
+    },
+    "NovaModelRegion": {
+      "Type": "String",
+      "Default": "eu-north-1",
+      "AllowedPattern": "[a-z]{2}-[a-z]+-[0-9]"
+    },
+    "NovaFoundationResourceArns": {
+      "Type": "CommaDelimitedList",
+      "Default": "arn:aws:bedrock:eu-north-1::foundation-model/amazon.nova-lite-v1:0,arn:aws:bedrock:eu-west-1::foundation-model/amazon.nova-lite-v1:0,arn:aws:bedrock:eu-west-3::foundation-model/amazon.nova-lite-v1:0,arn:aws:bedrock:eu-central-1::foundation-model/amazon.nova-lite-v1:0"
+    }
+  },
+  "Conditions": {
+    "NovaEnabled": {
+      "Fn::Not": [
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "NovaMode"
+            },
+            "disabled"
+          ]
+        }
+      ]
+    },
+    "NovaBedrock": {
+      "Fn::Equals": [
+        {
+          "Ref": "NovaMode"
+        },
+        "bedrock"
+      ]
     }
   }
 }

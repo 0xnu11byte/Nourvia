@@ -95,7 +95,8 @@ export function createHandler(ledger:Ledger,providers:Providers,auth?:AuthProvid
         return result(status,body);
       }
       check(actor,"A verified Cognito access token is required.",401,"unauthorized");
-      const body=await new Workflow(ledger,providers,actor).execute({
+      if(operation.startsWith("nova")) {params.actorScope=JSON.stringify(actor);check(process.env.NOURVIA_AI_ENABLED==="true","NOVA is disabled.",503,"ai_disabled");}
+      const body=await new Workflow(ledger,providers,actor,undefined,requestId).execute({
         operation:route.operation.operationId,key:route.method==="GET"?undefined:headers["idempotency-key"],
         params,data,verify:value=>{
           try {validate(value,responseSchema,"response");}
