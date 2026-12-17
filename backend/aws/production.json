@@ -121,6 +121,15 @@
                 {
                   "Effect": "Allow",
                   "Action": [
+                    "cognito-idp:AdminAddUserToGroup"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": ["UserPool", "Arn"]
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
                     "dynamodb:GetItem",
                     "dynamodb:Query",
                     "dynamodb:PutItem"
@@ -200,6 +209,15 @@
             },
             "NOURVIA_BUCKET": {
               "Ref": "Evidence"
+            },
+            "NOURVIA_POOL": {
+              "Ref": "UserPool"
+            },
+            "NOURVIA_CLIENT": {
+              "Ref": "UserClient"
+            },
+            "NOURVIA_REGISTRATION_ZONE": {
+              "Ref": "RegistrationZone"
             }
           }
         }
@@ -296,6 +314,55 @@
         }
       }
     },
+    "LoginRoute": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": { "Ref": "Api" },
+        "RouteKey": "POST /auth/login",
+        "AuthorizationType": "NONE",
+        "Target": { "Fn::Sub": "integrations/${Proxy}" }
+      }
+    },
+    "LoginChallengeRoute": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": { "Ref": "Api" },
+        "RouteKey": "POST /auth/challenge",
+        "AuthorizationType": "NONE",
+        "Target": { "Fn::Sub": "integrations/${Proxy}" }
+      }
+    },
+    "RegisterRoute": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": { "Ref": "Api" },
+        "RouteKey": "POST /auth/register",
+        "AuthorizationType": "NONE",
+        "Target": { "Fn::Sub": "integrations/${Proxy}" }
+      }
+    },
+    "RegisterConfirmationRoute": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": { "Ref": "Api" },
+        "RouteKey": "POST /auth/register/confirm",
+        "AuthorizationType": "NONE",
+        "Target": { "Fn::Sub": "integrations/${Proxy}" }
+      }
+    },
+    "CorsPreflightRoute": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "Api"
+        },
+        "RouteKey": "OPTIONS /{proxy+}",
+        "AuthorizationType": "NONE",
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        }
+      }
+    },
     "DocsRoute": {
       "Type": "AWS::ApiGatewayV2::Route",
       "Properties": {
@@ -344,8 +411,9 @@
         },
         "DeletionProtection": "ACTIVE",
         "AdminCreateUserConfig": {
-          "AllowAdminCreateUserOnly": true
+          "AllowAdminCreateUserOnly": false
         },
+        "AutoVerifiedAttributes": ["email"],
         "UsernameConfiguration": {
           "CaseSensitive": false
         },
@@ -555,6 +623,12 @@
     }
   },
   "Parameters": {
+    "RegistrationZone": {
+      "Type": "String",
+      "Default": "Gwalior",
+      "AllowedPattern": "[A-Za-z0-9_-]{1,80}",
+      "Description": "Service area assigned to newly verified partner accounts"
+    },
     "FrontendOrigin": {
       "Type": "String",
       "Description": "Exact hosted frontend origin, with no trailing slash",
