@@ -1,6 +1,7 @@
 export interface Providers {
   signPut(key:string,mime:string,size:number):Promise<string>;
   verifyObject(key:string,mime:string,size:number):Promise<string>;
+  readImage?(key:string,version:string):Promise<Uint8Array>;
   signGet(key:string,version:string):Promise<string>;
   driveMinutes(from:[number,number], to:[number,number], at:string):Promise<number>;
 }
@@ -29,6 +30,13 @@ export async function awsProviders(bucket:string):Promise<Providers> {
         }
         throw error;
       }
+    },
+    async readImage(Key,VersionId) {
+      const res=await storage.send(new s3.GetObjectCommand({Bucket:bucket,Key,VersionId}),{abortSignal:AbortSignal.timeout(8000)});
+      check(res.Body && (res.ContentLength??Infinity)<=5_000_000,"Invalid evidence image.",400,"invalid_photo");
+      const chunks:Uint8Array[]=[];let size=0;
+      for await(const chunk of res.Body as AsyncIterable<Uint8Array>){size+=chunk.length;check(size<=5_000_000,"Evidence image too large.",400,"invalid_photo");chunks.push(chunk)}
+      return Buffer.concat(chunks);
     },
     async signGet(Key,VersionId) {
       return sign.getSignedUrl(storage,new s3.GetObjectCommand({Bucket:bucket,Key,VersionId}),{expiresIn:300});

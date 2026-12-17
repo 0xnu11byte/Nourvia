@@ -230,6 +230,31 @@ export class Client {
       this.pending.delete(fingerprint);
     }
   }
+  async nova(path: "/ai/chat"|"/ai/screen"|"/ai/proposals/confirm",input: Record<string,unknown>,id?:string){
+    const {replySchema}=await import("./ai/types");
+    if(id&&!/^[A-Za-z0-9_-]{1,100}$/.test(id))throw new ApiError(400,"INVALID_ID");
+    const url=this.endpoint+(path==="/ai/proposals/confirm"?"/ai/proposals/"+id+"/confirm":path);
+    const body=JSON.stringify(input);
+    if(new TextEncoder().encode(body).length>64000)throw new ApiError(413);
+    const fingerprint=JSON.stringify(["POST",url,body]);
+    const prior=this.pending.get(fingerprint);
+    if(prior)return replySchema.parse(await prior);
+    const attempt=this.retry.get(fingerprint)??{body,url,key:crypto.randomUUID()};
+    const send=async()=>{
+      const token=await this.identity.accessToken();
+      if(!token)throw new ApiError(401);
+      this.retry.set(fingerprint,attempt);
+      let res:Response;
+      try{res=await this.http(url,{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json","Idempotency-Key":attempt.key},body,credentials:"omit",cache:"no-store",redirect:"error",signal:AbortSignal.timeout(30000)})}
+      catch{throw new ApiError(0,"UNREACHABLE","NOVA request interrupted. Retry unchanged or use the manual dashboard.")}
+      if(res.status!==200){if(res.status>=400&&res.status<500&&![408,429].includes(res.status))this.retry.delete(fingerprint);throw await failure(res)}
+      const reply=replySchema.safeParse(await res.json().catch(()=>null));
+      if(!reply.success)throw new ApiError(500,"AI_RESPONSE_SCHEMA","Unexpected NOVA response.");
+      this.retry.delete(fingerprint);return reply.data;
+    }
+    const p=send();this.pending.set(fingerprint,p);
+    try{return await p}finally{this.pending.delete(fingerprint)}
+  }
   async photo(file: File) {
     validatePhoto(file);
     const existing = this.uploaded.get(file);

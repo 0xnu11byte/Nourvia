@@ -3,7 +3,11 @@ param(
     [ValidatePattern('^[A-Za-z][A-Za-z0-9-]+$')][string]$Stack = "nourvia-prod",
     [ValidatePattern('^https://[A-Za-z0-9.-]+$')][string]$FrontendOrigin = "https://example.invalid",
     [string]$Region = "us-east-1",
-    [string]$CloudFormationRoleArn
+    [string]$CloudFormationRoleArn,
+    [ValidateSet("disabled","mock","bedrock")][string]$NovaMode = "disabled",
+    [string]$NovaModelId = "eu.amazon.nova-lite-v1:0",
+    [string]$NovaModelRegion = "eu-north-1",
+    [string]$NovaFoundationResourceArns = "arn:aws:bedrock:eu-north-1::foundation-model/amazon.nova-lite-v1:0,arn:aws:bedrock:eu-central-1::foundation-model/amazon.nova-lite-v1:0,arn:aws:bedrock:eu-west-1::foundation-model/amazon.nova-lite-v1:0,arn:aws:bedrock:eu-west-3::foundation-model/amazon.nova-lite-v1:0"
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -35,7 +39,7 @@ try {
     Invoke-NourviaAws cloudformation validate-template --template-body file://aws/production.json | Out-Null
     Invoke-NourviaAws cloudformation deploy --stack-name $Stack --template-file aws/production.json `
         --capabilities CAPABILITY_IAM --tags Project=Nourvia --no-fail-on-empty-changeset `
-        --parameter-overrides "FrontendOrigin=$FrontendOrigin" @roleArgs
+        --parameter-overrides "FrontendOrigin=$FrontendOrigin" "NovaMode=$NovaMode" "NovaModelId=$NovaModelId" "NovaModelRegion=$NovaModelRegion" "NovaFoundationResourceArns=$NovaFoundationResourceArns" @roleArgs
     $lambda = Invoke-NourviaAws cloudformation describe-stacks --stack-name $Stack `
         --query "Stacks[0].Outputs[?OutputKey=='Function'].OutputValue | [0]" --output text
     if (-not $lambda -or $lambda -eq 'None') { throw "Missing Lambda output." }

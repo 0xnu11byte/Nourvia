@@ -864,3 +864,24 @@ progress {
 .signin [role="alert"] {
   color: white;
 }
+.novaLauncher{position:fixed;z-index:45;bottom:22px;right:24px;border:1px solid #a9e6a8;border-radius:999px;background:#124c37;color:#fff;box-shadow:0 8px 26px #123c3544;display:flex;align-items:center;gap:9px;padding:13px 18px;font:700 14px inherit;cursor:pointer}
+.novaPanel{position:fixed;z-index:52;right:18px;bottom:86px;width:min(440px,calc(100vw - 26px));height:min(720px,calc(100dvh - 110px));background:#f8faf5;color:#16372a;border:1px solid #cee2d5;border-radius:22px;box-shadow:0 18px 70px #122e4144;display:flex;flex-direction:column;overflow:hidden}
+.novaPanel[hidden]{display:none}
+.novaPanel>header{display:flex;align-items:center;gap:12px;background:#153c2f;color:#f1faed;padding:16px}
+.novaPanel header strong,.novaPanel header small{display:block}
+.novaPanel header .btn{margin:0;margin-left:auto;color:white;border-color:#85a396;background:transparent;min-height:36px;padding:8px}
+.novaOrb{background:#c4f68d;color:#154532;border-radius:50%;padding:12px;display:grid;place-items:center;animation:novaGlow 3s ease-in-out infinite}
+@keyframes novaGlow{50%{box-shadow:0 0 20px #c4f68d88}}
+@media(prefers-reduced-motion:reduce){.novaOrb{animation:none}}
+.novaBody{flex:1;min-height:0;overflow:auto;padding:16px;overscroll-behavior:contain}
+.novaMode{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#42745d}
+.novaSuggestions,.novaActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.novaSuggestions button,.novaNotice button{border:1px solid #bfd4c6;border-radius:12px;background:#fff;padding:10px;color:#184c36;font-size:13px;font-weight:600}
+.novaTurn{margin-top:15px}.novaQuestion{background:#dceedd;padding:10px 13px;border-radius:14px 14px 2px 14px;margin-left:20px;overflow-wrap:anywhere}
+.novaPanel article{background:white;padding:12px;margin:8px 0;border-radius:12px;border:1px solid #dce6dd;overflow-wrap:anywhere}
+.novaPanel article small{font-size:10px;color:#527767;text-transform:uppercase}
+.novaPanel article p{font-size:14px;margin:6px 0}
+.novaPanel dl{font-size:12px}.novaPanel dl>div{display:grid;grid-template-columns:minmax(70px,1fr) minmax(0,1.6fr);gap:7px;border-bottom:1px solid #e7eee6;padding:4px 0}.novaPanel dt{text-transform:capitalize;color:#547367}.novaPanel dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.novaItem{border-left:2px solid #c1d8c7;padding-left:6px;margin:5px 0}.novaProposal{border-color:#c49138!important}.novaError{background:#fff1da;color:#7a380e;padding:10px;border-radius:8px}
+.novaTools{border-top:1px solid #dbe7dd;padding:12px;background:#fff;max-height:48%;overflow:auto}.novaTools form{display:flex;gap:6px;align-items:center;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important}.novaTools form button{margin:0;min-height:42px;padding:9px}.novaTools input,.novaTools textarea{font-size:14px;min-width:0;width:100%;padding:8px;box-sizing:border-box}.novaTools textarea{border:1px solid #c3d2c9;border-radius:8px}.novaTools label{margin:6px 0;font-size:12px}.novaTools summary{font-size:12px;cursor:pointer;margin-bottom:7px}.novaPhoto{display:flex;align-items:center;gap:6px}.novaPhoto input{font-size:11px;max-width:195px}.novaNotice{position:fixed;bottom:84px;right:24px;z-index:44;background:#fff;border:1px solid #c9e1ce;border-radius:14px;box-shadow:0 6px 24px #123c3525;padding:12px;width:min(270px,calc(100vw - 36px));font-size:12px}.novaNotice p{margin:5px 0}.novaNotice button{padding:5px 9px;margin-right:5px}.novaLoading{position:fixed;bottom:90px;right:24px;z-index:52;background:white;padding:16px;border-radius:12px}
+@media(max-width:600px){.novaLauncher{right:12px;bottom:78px;padding:10px 14px}.novaPanel{right:0;bottom:0;width:100%;height:94dvh;border-radius:20px 20px 0 0}.novaNotice{bottom:137px;right:12px}.novaTools{padding-bottom:max(12px,env(safe-area-inset-bottom))}}

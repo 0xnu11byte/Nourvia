@@ -29,8 +29,11 @@ import {
 } from "@/lib/contracts";
 import { kg, toGrams } from "@/lib/units";
 import { roles, titles } from "@/lib/fixtures";
+import type {Role} from "@/lib/types";
 import { Logo, icons, Badge, Stats, Empty } from "./shared";
 import { Button } from "./ui/button";
+import dynamic from "next/dynamic";
+const Nova=dynamic(()=>import("./assistant/Launcher"),{ssr:false});
 
 const msg = (e: unknown) =>
   e instanceof Error ? e.message : "Request failed.";
@@ -60,7 +63,7 @@ export default function Live({ config }: { config: Config }) {
     },
     [router],
   );
-  if (client) return <Desk client={client} exit={exit} />;
+  if (client) return <Desk client={client} exit={exit} novaEnabled={config.novaEnabled!==false}/>;
   return (
     <main className="signin">
       <Logo />
@@ -134,11 +137,25 @@ async function snapshot(c: Client): Promise<Snapshot> {
 }
 type Run = (fn: () => Promise<string>, refresh?: boolean) => Promise<boolean>;
 type Props = { c: Client; run: Run; data: Snapshot };
+function novaEvent(data:Snapshot|undefined,role:Role){
+ if(!data)return undefined;
+ const o=data.ops;
+ const batch=o.batches.find(b=>b.state==="HOLD"||b.state==="NEEDS_EVIDENCE");
+ if(role==="admin"&&batch)return "Batch "+batch.id+" · awaiting review (v"+batch.version+")";
+ if(["donor","kitchen"].includes(role)&&batch?.state==="NEEDS_EVIDENCE")return "Additional evidence requested · "+batch.id+" (v"+batch.version+")";
+ const trip=o.trips.find(t=>t.state==="OFFERED");
+ if((role==="admin"||role==="volunteer")&&trip)return "Trip "+trip.id+" · assignment available (v"+trip.version+")";
+ const delivery=o.trips.find(t=>t.state==="IN_TRANSIT");
+ if(role==="shelter"&&delivery)return "Delivery in transit · "+delivery.id+" (v"+delivery.version+")";
+ const item=o.recovery.find(r=>r.state!=="PROCESSED"&&r.state!=="DECLINED");
+ if(role==="recovery"&&item)return "Recovery "+item.id+" · "+item.state+" (v"+item.version+")";
+ return undefined;
+}
 function Desk({
   client: c,
-  exit,
+  exit,novaEnabled,
 }: {
-  client: Client;
+  client: Client; novaEnabled:boolean;
   exit: (reason: string) => void;
 }) {
   const { role, zone, org } = c.identity,
@@ -298,6 +315,15 @@ function Desk({
           !err && <Empty>Loading authorized records…</Empty>
         )}
       </div>
+      {novaEnabled&&<Nova role={role} mode="api" disabled={busy||!data||stale}
+        event={novaEvent(data,role)}
+        agent={{
+          chat:async input=>{try{return await c.nova("/ai/chat",input)}catch(e){if(e instanceof ApiError&&e.status===401)exit(msg(e));throw e}},
+          confirm:async id=>{try{const reply=await c.nova("/ai/proposals/confirm",{},id);await run(async()=> "NOVA action recorded");return reply}catch(e){if(e instanceof ApiError&&e.status===401)exit(msg(e));if(e instanceof ApiError&&e.status===409)await run(async()=> "Records refreshed");throw e}},
+          screen:role==="admin"?undefined:async file=>{try{const uploadId=await c.photo(file);return await c.nova("/ai/screen",{uploadId})}catch(e){if(e instanceof ApiError&&e.status===401)exit(msg(e));throw e}},
+          screenBatch:async batchId=>{try{return await c.nova("/ai/screen",{batchId})}catch(e){if(e instanceof ApiError&&e.status===401)exit(msg(e));throw e}},
+          applyDish:["donor","kitchen"].includes(role)?dish=>{const field=document.querySelector<HTMLInputElement>('input[name="dish"]');if(field){field.value=dish;field.focus();field.scrollIntoView({block:"center",behavior:"smooth"})}}:undefined
+        }}/>}
     </main>
   );
 }

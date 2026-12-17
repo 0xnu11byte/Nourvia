@@ -43,6 +43,7 @@ export type Command =
   | { op: "requests"; data: Request; create: boolean }
   | { op: "plans"; id: string }
   | { op: "reservations" }
+  | {op:"novaReservation";plan:Plan}
   | {
       op: "trips";
       action:
@@ -97,7 +98,7 @@ const access: Record<Command["op"], Role> = {
   reviews: "admin",
   requests: "shelter",
   plans: "admin",
-  reservations: "admin",
+  reservations: "admin",novaReservation:"admin",
   trips: "volunteer",
   receipts: "shelter",
   match: "shelter",
@@ -184,6 +185,10 @@ export function apply(current: State, c: Command, role: Role, actor: string) {
         ["Cancel", "Delay"].includes(c.action)),
     "403 · This action belongs to another role.",
   );
+  if(c.op==="novaReservation"){
+    check(JSON.stringify(propose(current,c.plan.batch))===JSON.stringify(c.plan),"409 · Plan changed.");
+    return apply(apply(current,{op:"plans",id:c.plan.batch},role,actor),{op:"reservations"},role,actor);
+  }
   const s = structuredClone(current),
     trip = active(s),
     first = trip[0];

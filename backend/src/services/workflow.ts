@@ -1,3 +1,4 @@
+import {nova} from "../ai/supervisor.ts";
 import {
   canonical,
   current,
@@ -55,17 +56,20 @@ export class Workflow {
   readonly providers: Providers;
   readonly actor: Actor;
   readonly now: string;
+  readonly correlationId: string;
   readonly changes: Change[] = [];
   constructor(
     ledger: Ledger,
     providers: Providers,
     actor: Actor,
-    now = current()
+    now = current(),
+    correlationId = uid()
   ) {
     this.ledger = ledger;
     this.providers = providers;
     this.actor = actor;
     this.now = now;
+    this.correlationId = correlationId;
   }
   async get(pk: string, sk = "META") {
     const row = await this.ledger.get(pk, sk);
@@ -198,6 +202,7 @@ export class Workflow {
   async operation({ operation, data, params }: Context): Promise<Fields> {
     const { role, org } = this.actor;
     switch (operation) {
+      case "novaChat": case "novaScreen": case "novaConfirm": return nova(this,operation,data,params);
       case "health":
         return { authenticated: true, seeded: false };
       case "listBatches":
