@@ -59,10 +59,15 @@ Invite users in that Cognito pool, assign the correct role group, and register e
 
 The frontend sends a Cognito **access token** as the bearer credential. See the [API route reference](docs/api-routes.md) for roles, workflow steps, and error handling. Use [openapi.json](openapi.json) for exact request fields and response shapes. Send an `Idempotency-Key` on writes and reuse it with the same request when retrying an action.
 
+## API reference webpage
+
+Open `<Endpoint>/docs` in a browser after deploying the stack and Lambda code. The public page renders route parameters, allowed roles, and schemas from the same OpenAPI file the backend uses for validation. Use a Cognito access token when calling the application routes described on the page.
+
 ## Smoke test after each deployment
 
 | Request | Expected result |
 |---|---|
+| Anonymous `GET /docs` | `200 OK` with the HTML API reference |
 | Anonymous `GET /health` | `401 Unauthorized` |
 | Signed-in `GET /health` | `authenticated: true`, `seeded: false` |
 | Signed-in `GET /operations?zone=Gwalior` | Role-scoped records and impact totals. Empty lists and zero totals are expected on a fresh ledger. |
