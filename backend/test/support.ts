@@ -3,6 +3,7 @@ import { createHandler } from "../src/lambda.ts";
 import type { Ledger,Change } from "../src/db/ledger.ts";
 import { DomainError } from "../src/models/model.ts";
 import type { Fields,Row } from "../src/models/model.ts";
+import type { AuthProvider } from "../src/services/auth.ts";
 import type { Providers } from "../src/services/providers.ts";
 
 export class Memory implements Ledger {
@@ -27,7 +28,7 @@ export class Memory implements Ledger {
   }
 }
 
-export function prepare() {
+export function prepare(auth?:AuthProvider) {
   const store=new Memory();
   const providers:Providers={
     signPut:async key=>`https://upload.example.test/${key}`,
@@ -35,7 +36,7 @@ export function prepare() {
     signGet:async(key,ver)=>`https://read.example.test/${key}?version=${ver}`,
     driveMinutes:async()=>7,
   };
-  const run=createHandler(store,providers);
+  const run=createHandler(store,providers,auth,"one");
   const identities:Record<string,string>={};
   const orgs=new Set();
   const roles:Record<string,string>={};

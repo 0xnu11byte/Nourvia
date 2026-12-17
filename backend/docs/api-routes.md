@@ -4,8 +4,8 @@ Use the `Endpoint` output from the deployed CloudFormation stack as the base URL
 
 ## Authentication and requests
 
-- Send `Authorization: Bearer <Cognito access token>` on every API request, including `/health`. The backend checks your Cognito group against your active Nourvia membership and scopes access by role, organization, and service area.
-- Send `Content-Type: application/json` and a unique `Idempotency-Key` on all `POST`, `PUT`, and `PATCH` routes. To retry the same operation, reuse the key, URL, and body. Reusing that key for the same operation with a different payload returns `409`.
+- Send `Authorization: Bearer <Cognito access token>` on protected routes, including `/health`. The backend checks your Cognito group against your active Nourvia membership and scopes access by role, organization, and service area.
+- Send `Content-Type: application/json` on writes and a unique `Idempotency-Key` where the contract requires one. To retry the same operation, reuse the key, URL, and body. Reusing that key for the same operation with a different payload returns `409`.
 - For requests that require `version`, send the latest version returned by the API. On a version conflict, reload the record before submitting a new action.
 - Where `zone` is supported, use the exact service area assigned to the user, such as `Gwalior`. Omit `cursor` in this release.
 
@@ -15,6 +15,21 @@ $headers = @{ Authorization = "Bearer $token" }
 Invoke-RestMethod -Uri "$api/health" -Headers $headers
 Invoke-RestMethod -Uri "$api/operations?zone=Gwalior" -Headers $headers
 ```
+
+## Account access
+
+| Method | Route | Access | Request schema | Success and response |
+| --- | --- | --- | --- | --- |
+| POST | `/auth/login` | Public | `LoginInput` | `200 LoginResponse` · Cognito tokens or a challenge and session |
+| POST | `/auth/challenge` | Public, Cognito session required | `LoginChallengeInput` | `200 LoginResponse` · Tokens or the next Cognito challenge |
+| POST | `/auth/register` | Public | `RegistrationInput` | `201 RegistrationResponse` · Start email verification for a new partner |
+| POST | `/auth/register/confirm` | Public, email code and password required | `RegistrationConfirmationInput` | `200 LoginResponse` · Create the membership and return role-scoped sign-in tokens |
+
+For login, send `username` and `password`. Self-registered users put their registered email in `username`. Existing invited users can use their Cognito username. A successful login includes the `role`, `organization`, and `zone` from the active Nourvia membership. If Cognito returns a challenge, pass the returned `username`, `session`, and `challengeName` to `/auth/challenge` along with `response`. The response value is the new password for `NEW_PASSWORD_REQUIRED` or the authenticator code for `SOFTWARE_TOKEN_MFA`.
+
+To register, send `email`, `password`, `organizationName`, and one of `donor`, `kitchen`, `shelter`, `volunteer`, or `recovery` as `role`. Send the returned `registrationId`, the six-digit email `code`, and the same `password` to `/auth/register/confirm`. After verification the backend creates a separate unverified organization in the configured `RegistrationZone` and returns a session. An operator still verifies organizations and registers their operational locations or recovery capacity when needed.
+
+Administrator accounts are created by the AWS user pool operator. The operator invites the user in Cognito, assigns the `admin` group, and writes the membership using `scripts/onboard.ps1`. Keep access to those operations restricted to the account owner or explicitly delegated operators.
 
 ## Status and dashboards
 

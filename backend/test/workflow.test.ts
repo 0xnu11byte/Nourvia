@@ -1,8 +1,94 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {current,minutes} from "../src/models/model.ts";
+import {current,DomainError,minutes} from "../src/models/model.ts";
 import type {Fields} from "../src/models/model.ts";
+import type {AuthProvider} from "../src/services/auth.ts";
 import {prepare} from "./support.ts";
+
+test("Self-registration verifies email, creates isolated membership, and returns the selected partner role",async()=>{
+  const signup = new Map<string,{email:string; password:string; sub:string; confirmed:boolean}>();
+  const groups:string[]=[];
+  let failGroup=true;
+  const auth:AuthProvider={
+    async signUp(username,email,password) {
+      signup.set(username,{email,password,sub:`sub-${username}`,confirmed:false});
+      return `sub-${username}`;
+    },
+    async confirm(username,code) {
+      if(code!=="123456") throw new DomainError(400,"validation_error","Wrong code");
+      signup.get(username)!.confirmed=true;
+    },
+    async login(username,password) {
+      const account=signup.get(username);
+      if(!account?.confirmed || account.password!==password) throw new DomainError(401,"unauthorized","Invalid credentials");
+      return {accessToken:username};
+    },
+    async user(accessToken) {
+      const account=signup.get(accessToken)!;
+      return {sub:account.sub,email:account.email,emailVerified:account.confirmed};
+    },
+    async assignGroup(_username,role) {
+      if(failGroup) {
+        failGroup=false;
+        throw new DomainError(409,"state_conflict","Retry group assignment");
+      }
+      groups.push(role);
+    },
+    async challenge() {
+      throw new Error("No Cognito challenge expected");
+    },
+  };
+  const {store,user,call}=prepare(auth);
+  user("existing-kitchen","kitchen","existing");
+  const password="A-long-password-123!";
+  const input={email:"member@example.test",password,role:"kitchen",organizationName:"New kitchen"};
+  await call("POST","/auth/register",undefined,{...input,role:"admin"},400);
+  await call("POST","/auth/register",undefined,{...input,organization:"existing"},400);
+  await call("POST","/auth/register",undefined,{...input,zone:"other"},400);
+  assert.equal(signup.size,0);
+  const start=await call("POST","/auth/register",undefined,input,201);
+  assert.equal(start.status,"confirmation_required");
+  const username=signup.keys().next().value!;
+  const sub=signup.get(username)!.sub;
+  const confirmation={registrationId:start.registrationId,code:"123456",password};
+  await call("POST","/auth/login",undefined,{username:input.email,password},401);
+  await call("POST","/auth/register/confirm",undefined,{...confirmation,code:"654321"},400);
+  await call("POST","/auth/register/confirm",undefined,{...confirmation,password:"wrong-password"},401);
+  assert.equal(await store.get(`USER#${sub}`,"MEMBERSHIP"),undefined);
+  await call("POST","/auth/register/confirm",undefined,confirmation,409);
+  const session=await call("POST","/auth/register/confirm",undefined,confirmation);
+  assert.deepEqual([session.role,session.zone,session.accessToken],["kitchen","one",username]);
+  assert.notEqual(session.organization,"existing");
+  assert.equal((await store.get(`ORG#${session.organization}`))?.verified,false);
+  assert.deepEqual(groups,["kitchen"]);
+  assert.deepEqual(await call("POST","/auth/login",undefined,{username:input.email,password}),session);
+  assert.deepEqual(await call("GET","/health",sub,undefined,200,undefined,{"cognito:groups":"kitchen"}),{authenticated:true,seeded:false});
+  await call("POST","/auth/register",undefined,input,409);
+  assert.equal(signup.size,1);
+
+  const volunteer=await call("POST","/auth/register",undefined,{...input,email:"driver@example.test",role:"volunteer"},201);
+  const volunteerSession=await call("POST","/auth/register/confirm",undefined,{registrationId:volunteer.registrationId,code:"123456",password});
+  assert.equal(volunteerSession.role,"volunteer");
+  assert.deepEqual(groups,["kitchen","volunteer"]);
+  // Both public auth and authenticated NOVA must coexist in one handler.
+  const previousMode=process.env.NOURVIA_AI_MODE;
+  const previousEnabled=process.env.NOURVIA_AI_ENABLED;
+  try {
+    process.env.NOURVIA_AI_MODE="mock";
+    process.env.NOURVIA_AI_ENABLED="false";
+    assert.deepEqual(await call("POST","/auth/login",undefined,{username:input.email,password}),session);
+    await call("POST","/ai/chat",undefined,{message:"Show service history"},401);
+    await call("POST","/ai/chat",sub,{message:"Show service history"},503,undefined,{"cognito:groups":"kitchen"});
+    process.env.NOURVIA_AI_ENABLED="true";
+    await call("POST","/ai/chat",sub,{message:"Show service history"},403,undefined,{"cognito:groups":"admin"});
+    const reply=await call("POST","/ai/chat",sub,{message:"Show service history"},200,undefined,{"cognito:groups":"kitchen"});
+    assert.equal(reply.intent,"SERVICE_HISTORY");
+  } finally {
+    if(previousMode===undefined) delete process.env.NOURVIA_AI_MODE; else process.env.NOURVIA_AI_MODE=previousMode;
+    if(previousEnabled===undefined) delete process.env.NOURVIA_AI_ENABLED; else process.env.NOURVIA_AI_ENABLED=previousEnabled;
+  }
+});
+
 test("Empty ledger requires a Cognito access token, active membership and a matching group",async()=>{
   const {store,user,call}=prepare();
   assert.equal(store.rows.size,0);
