@@ -1,21 +1,19 @@
 {
-  "name": "nourvia-backend",
-  "version": "0.2.2",
+  "name": "nourvia-production-backend",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.13.1"
+    "node": ">=24"
   },
   "scripts": {
-    "start": "node --experimental-strip-types src/server.ts",
-    "test": "node --experimental-strip-types --test test/api.test.ts",
-    "typecheck": "tsc --noEmit"
+    "build:lambda": "node scripts/build.mjs",
+    "test": "node --experimental-strip-types --test test/*.test.ts"
   },
-  "optionalDependencies": {
-    "@aws-sdk/client-dynamodb": "^3.900.0"
-  },
-  "devDependencies": {
-    "@types/node": "^24.0.0",
-    "typescript": "^5.9.0"
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.900.0",
+    "@aws-sdk/client-geo-routes": "^3.900.0",
+    "@aws-sdk/client-s3": "^3.900.0",
+    "@aws-sdk/s3-request-presigner": "^3.900.0"
   }
 }

@@ -1,54 +1,25 @@
 import { createHash, randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
-
-export type Role = "admin" | "kitchen" | "donor" | "shelter" | "volunteer" | "recovery";
-export interface Actor { subject: string; role: Role; org?: string }
-export interface Stop { allocationId: string; requestId: string; qty: number; eta: string; handoffMinutes: number }
-export interface Route { travelMinutes: number; servingMinutes: number; bufferMinutes: number; pickupBy: string; slackMinutes: number; source: "matrix" }
-export type Fields = Record<string, any>; // JSON properties validated against the shared contract at the boundary.
-export type Row = Fields & { PK: string; SK: string; entity: string; createdAt: string };
-export interface State {
-  records: Record<string, Row>;
-  operations: Record<string, { fingerprint: string; result: Fields }>;
-  uploads: Record<string, { id: string; org: string }>;
-  declined: Record<string, string[]>;
-  eventAudience: Record<string, string[]>;
-}
-export type Action<T> = (state: State) => T;
-export interface Repository { run<T>(write: boolean, action: Action<T>): Promise<T>; close?(): void }
-export const actors: Readonly<Record<string, Actor>> = Object.fromEntries(
-  ([
-    ["demo-admin","admin"],["demo-kitchen","kitchen","hostel"],["demo-donor","donor","Caterer"],
-    ["demo-shelter","shelter","B"],["demo-shelter-C","shelter","C"],["demo-driver-1","volunteer"],
-    ["demo-driver-2","volunteer"],["demo-recovery","recovery","compost"],
-  ] as [string, Role, string?][]).map(([subject,role,org]) => [subject,{subject, role, org}])
-);
+export type Fields = Record<string, any>;
+export type Row = Fields & { PK: string; SK: string; entity: string; version: number };
+export type Actor = {sub:string; org:string; zone:string; role:string};
 export class DomainError extends Error {
   status: number;
   code: string;
-  constructor(status: number, code: string, message: string) {
-    super(message);
-    this.status = status;
-    this.code = code;
-  }
+  constructor(status:number,code:string,message:string) {super(message);this.status=status;this.code=code;}
 }
-export function requireState(condition: unknown,message: string,status=409,code="state_conflict"): asserts condition {
-  if (!condition) throw new DomainError(status,code,message);
+export function requireState(test:unknown,message:string,status=409,code="state_conflict"): asserts test {
+  if (!test) throw new DomainError(status,code,message);
 }
-export const id = () => randomUUID().replaceAll("-","");
-export const hash = (str: string) => createHash("sha256").update(str).digest("hex");
-export const key = (pk: string, sk = "META") => `${pk}|${sk}`;
-export const addMinutes = (at: string, minutes: number) =>
-  new Date(Date.parse(at) + minutes * 60000).toISOString().replace(".000Z","Z");
-export const minutesBetween = (from: string,to: string) => (Date.parse(to)-Date.parse(from))/60000;
-const fixture: Row[] = JSON.parse(readFileSync(new URL("../../demo-items.json", import.meta.url),"utf8"));
-export function seed(): State {
-  return { records: Object.fromEntries(fixture.map(row => [key(row.PK,row.SK),structuredClone(row)])),
-           operations: {}, uploads: {}, declined: {}, eventAudience: {} };
+export const uid=()=>randomUUID();
+export const hash=(value:string)=>createHash("sha256").update(value).digest("hex");
+export const iso=(ms=Date.now())=>new Date(ms).toISOString().replace(".000Z","Z");
+export const minutes=(at:string,count:number)=>iso(Date.parse(at)+60_000*count);
+export const current=()=>iso(Math.floor(Date.now()/1000)*1000);
+export function view(row:Row,fields:string[]) {
+  return {id:row.id,...Object.fromEntries(fields.filter(key=>row[key]!==undefined).map(key=>[key,row[key]]))};
 }
-export function view(row: Row, identifier: string, fields: string[]): Fields {
-  return { id:row[identifier], ...Object.fromEntries(fields.filter(f => row[f] !== undefined).map(f => [f,row[f]])) };
-}
-export function ack(row: Row, identifier: string): Fields {
-  return view(row,identifier,["version","state"]);
+export function canonical(value:any):string {
+  if (Array.isArray(value)) return "["+value.map(canonical).join(",")+"]";
+  if (value && typeof value==="object") return "{"+Object.keys(value).sort().map(k=>JSON.stringify(k)+":"+canonical(value[k])).join(",")+"}";
+  return JSON.stringify(value);
 }

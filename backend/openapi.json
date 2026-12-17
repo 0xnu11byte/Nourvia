@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Nourvia application API contract",
+    "title": "Nourvia application API",
     "version": "1.0.0",
-    "description": "Integration target for the full app. The starter currently implements GET /health only."
+    "description": "Production HTTP API requiring Cognito and an active organization membership."
   },
   "components": {
     "schemas": {
@@ -1384,6 +1384,94 @@
           "capacity"
         ],
         "additionalProperties": false
+      },
+      "EvidenceView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,100}$"
+          },
+          "cookedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          },
+          "storage": {
+            "type": "object",
+            "properties": {
+              "storage": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "previouslyServed": {
+                "type": "boolean"
+              },
+              "packaging": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "temperatureNote": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              }
+            },
+            "required": [
+              "storage",
+              "previouslyServed",
+              "packaging"
+            ],
+            "additionalProperties": false
+          },
+          "allergens": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          },
+          "diet": {
+            "type": "string",
+            "enum": [
+              "veg",
+              "non_veg",
+              "unspecified"
+            ]
+          },
+          "locationRef": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,100}$"
+          },
+          "useBy": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          },
+          "cutoffAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          },
+          "photoUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "photoExpiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          }
+        },
+        "required": [
+          "id",
+          "allergens",
+          "diet"
+        ],
+        "additionalProperties": false
       }
     },
     "securitySchemes": {
@@ -2618,6 +2706,92 @@
           {
             "name": "Idempotency-Key",
             "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,100}$"
+            }
+          }
+        ]
+      },
+      "get": {
+        "operationId": "getEvidence",
+        "x-nourvia-roles": [
+          "donor",
+          "kitchen",
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cognitoBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
             "required": true,
             "schema": {
               "type": "string",

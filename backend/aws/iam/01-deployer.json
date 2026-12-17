@@ -1,0 +1,93 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ValidateStockholmTemplates",
+      "Effect": "Allow",
+      "Action": [
+        "cloudformation:ValidateTemplate"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "eu-north-1"
+        }
+      }
+    },
+    {
+      "Sid": "PrepareNourviaChangeSet",
+      "Effect": "Allow",
+      "Action": [
+        "cloudformation:CreateChangeSet"
+      ],
+      "Resource": "arn:aws:cloudformation:eu-north-1:374186049271:stack/nourvia-prod/*",
+      "Condition": {
+        "ArnEquals": {
+          "cloudformation:RoleArn": "arn:aws:iam::374186049271:role/NourviaProdCloudFormation"
+        }
+      }
+    },
+    {
+      "Sid": "TagNourviaCliChangeSets",
+      "Effect": "Allow",
+      "Action": "cloudformation:TagResource",
+      "Resource": "arn:aws:cloudformation:eu-north-1:374186049271:changeSet/awscli-cloudformation-package-deploy-*/*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/Project": "Nourvia"
+        }
+      }
+    },
+    {
+      "Sid": "ManageNourviaChanges",
+      "Effect": "Allow",
+      "Action": [
+        "cloudformation:DescribeStacks",
+        "cloudformation:DescribeStackEvents",
+        "cloudformation:ListStackResources",
+        "cloudformation:DescribeChangeSet",
+        "cloudformation:ExecuteChangeSet",
+        "cloudformation:DeleteChangeSet",
+        "cloudformation:GetTemplate",
+        "cloudformation:ListChangeSets"
+      ],
+      "Resource": "arn:aws:cloudformation:eu-north-1:374186049271:stack/nourvia-prod/*"
+    },
+    {
+      "Sid": "PassNourviaProvisioningRole",
+      "Effect": "Allow",
+      "Action": [
+        "iam:PassRole"
+      ],
+      "Resource": "arn:aws:iam::374186049271:role/NourviaProdCloudFormation",
+      "Condition": {
+        "StringEquals": {
+          "iam:PassedToService": "cloudformation.amazonaws.com"
+        }
+      }
+    },
+    {
+      "Sid": "ReleaseNourviaLambda",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:UpdateFunctionCode",
+        "lambda:GetFunction",
+        "lambda:GetFunctionConfiguration"
+      ],
+      "Resource": "arn:aws:lambda:eu-north-1:374186049271:function:nourvia-prod-api"
+    },
+    {
+      "Sid": "ReadNourviaLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:DescribeLogStreams",
+        "logs:GetLogEvents",
+        "logs:FilterLogEvents"
+      ],
+      "Resource": [
+        "arn:aws:logs:eu-north-1:374186049271:log-group:/aws/lambda/nourvia-prod-api",
+        "arn:aws:logs:eu-north-1:374186049271:log-group:/aws/lambda/nourvia-prod-api:*"
+      ]
+    }
+  ]
+}

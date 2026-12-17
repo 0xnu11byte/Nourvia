@@ -1,549 +1,493 @@
-import { randomBytes } from "node:crypto";
-import { DomainError, ack, addMinutes, hash, id, key, minutesBetween, requireState as check, view } from "../models/model.ts";
-import type { Actor, Fields, Route, Row, State, Stop } from "../models/model.ts";
+import { canonical, current, DomainError, hash, minutes, requireState as check, uid, view } from "../models/model.ts";
+import type { Actor,Fields,Row } from "../models/model.ts";
+import type { Change,Ledger } from "../db/ledger.ts";
+import type { Providers } from "./providers.ts";
 
-const batchFields = ["dish","qty","unit","state","version"];
-const requestFields = ["requested","reserved","received","openQty","version","state"];
-const tripFields = ["version","state","stops","route","claimUntil"];
-const recoveryFields = ["version","material","state","estimatedGrams","collectedGrams","processedGrams"];
-const receiptFields = ["allocationId","acceptedQty","confirmedAt"];
+const batchFields=["dish","qty","unit","state","version"];
+const requestFields=["requested","reserved","received","openQty","version","state"];
+const tripFields=["version","state","stops","route","claimUntil"];
+const recoveryFields=["version","material","state","estimatedGrams","collectedGrams","processedGrams"];
+const receiptFields=["allocationId","acceptedQty","confirmedAt"];
+type Stop={allocationId:string;requestId:string;qty:number;eta:string;handoffMinutes:number};
+type Context={operation:string;key?:string;data:Fields;params:Fields;verify?:(result:Fields)=>void};
+const keyFor=(zone:string,entity:string)=>`ZONE#${zone}#${entity}`;
+const summary=(row:Row,fields:string[])=>view(row,fields);
+const ack=(row:Row)=>view(row,["version","state"]);
+const orgId=(row:Row)=>row.org;
 
 export class Workflow {
-  readonly state: State;
+  readonly ledger: Ledger;
+  readonly providers: Providers;
   readonly actor: Actor;
-  readonly base: string;
-
-  constructor(state: State, actor: Actor, base: string) {
-    this.state=state; this.actor=actor; this.base=base;
+  readonly now: string;
+  readonly changes: Change[] = [];
+  constructor(ledger:Ledger, providers:Providers, actor:Actor, now=current()){
+    this.ledger=ledger;this.providers=providers;this.actor=actor;this.now=now;
   }
-  get now(): string { return this.get("DEMO#01","READY").clock; }
-  get(pk: string, sk="META"): Row {
-    const row = this.state.records[key(pk,sk)];
+  async get(pk:string,sk="META") {
+    const row=await this.ledger.get(pk,sk);
     check(row,"Record not found.",404,"not_found");
     return row;
   }
-  rows(entity: string) { return Object.values(this.state.records).filter(r=>r.entity===entity); }
-  insert(entity: string, pk: string, sk: string, fields: Fields, mutable=false): Row {
-    check(!this.state.records[key(pk,sk)],"Record already exists.");
-    const row = { entity,schemaVersion:1,PK:pk,SK:sk,createdAt:this.now,...fields,
-                  ...(mutable ? {version:1,updatedAt:this.now} : {}) };
-    this.state.records[key(pk,sk)]=row;
+  scope(row:Row,own=true,owner="org") {
+    check(row.zone===this.actor.zone && (!own || row[owner]===this.actor.org || this.actor.role==="admin"),
+          "This record is outside your assigned scope.",403,"forbidden");
     return row;
   }
-  touch(row: Row, fields: Fields={}) { Object.assign(row,fields,{version:row.version+1,updatedAt:this.now}); }
-  owned(row: Row, field="org"): Row {
-    check(this.actor.role==="admin" || row[field]===this.actor.org,
-          "This record is outside your organization.",403,"forbidden");
+  version(row:Row,expected:number) {check(row.version===expected,"Record changed. Refresh and retry.");}
+  insert(entity:string, PK:string, fields:Fields, SK="META", indexed=true):Row {
+    const id=fields.id??uid();
+    const row:Row={...fields,PK,SK,entity,id,schemaVersion:1,version:1,
+      zone:this.actor.zone,createdAt:this.now,updatedAt:this.now};
+    if (indexed) Object.assign(row,{G1PK:keyFor(this.actor.zone,entity),G1SK:`${this.now}#${id}`});
+    this.changes.push({row});
     return row;
   }
-  version(row: Row, version: number) { check(row.version===version,"Record changed. Reload it before retrying."); }
-  event(resourceId: string,eventType: string,reason: string,audience: string[]=[]) {
-    const eventId=id();
-    this.state.eventAudience[eventId]=audience;
-    this.insert("Event","RUN#demo",`EVENT#${this.now}#${eventId}`,
-                {eventId,eventType,resourceId,reason,zone:"SD",actorSub:this.actor.subject,runId:"demo"});
+  revise(old:Row,fields:Fields):Row {
+    const row={...old,...fields,version:old.version+1,updatedAt:this.now};
+    this.changes.push({row,expect:old.version});
+    return row;
   }
-  health() { return {authenticated:true,seeded:!!this.state.records[key("DEMO#01","READY")]}; }
-  forecast(input: Fields) {
-    const pk=`KITCHEN#${this.actor.org}`;
-    const sk=`DAY#${input.serviceDate}#${input.slot}`;
-    const service=this.state.records[key(pk,sk)] ??
-      this.insert("KitchenService",pk,sk,{serviceId:id(),orgId:this.actor.org,input},true);
-    const low=Math.round(input.registered*.87), high=Math.round(input.registered*.93);
-    const initial=Math.round(input.registered*.875);
-    const result={low,high,initial,reserve:high-initial,modelVersion:"demo-baseline",
-                  reason:"Simulated attendance baseline."};
-    const forecastId=id();
-    this.insert("Forecast",pk,`PRED#${input.serviceDate}#${input.slot}#${forecastId}`,
-                {forecastId,serviceId:service.serviceId,orgId:this.actor.org,input,result});
-    return result;
+  async zone(entity:string,limit=100) {
+    return (await this.ledger.list(keyFor(this.actor.zone,entity),{limit})).filter(o=>o.zone===this.actor.zone);
   }
-  recordService(data: Fields) {
-    const { input, actuals }=data;
-    check(actuals.served+actuals.leftover<=actuals.cooked,"Servings plus leftovers cannot exceed cooked portions.",400,"validation_error");
-    const pk=`KITCHEN#${this.actor.org}`, sk=`DAY#${input.serviceDate}#${input.slot}`;
-    const existing=this.state.records[key(pk,sk)];
-    if (existing) this.touch(existing,{input,actuals});
-    return ack(existing ?? this.insert("KitchenService",pk,sk,
-      {serviceId:id(),orgId:this.actor.org,input,actuals},true),"serviceId");
-  }
-  listServices() {
-    return {items:this.rows("KitchenService").filter(r=>r.orgId===this.actor.org)
-                                       .map(r=>view(r,"serviceId",["version","input","actuals"]))};
-  }
-  prepareUpload(data: Fields) {
-    check(data.sizeBytes<=5_000_000,"Photo exceeds 5 MB.",400,"validation_error");
-    const uploadId=id(), token=randomBytes(32).toString("base64url");
-    const org=this.actor.org!;
-    const expiresAt=addMinutes(this.now,10);
-    this.insert("Upload",`ORG#${org}`,`UPLOAD#${uploadId}`,{
-      ...data,uploadId,orgId:org,createdBy:this.actor.subject,objectKey:`demo/${org}/${uploadId}`,
-      uploadUntil:expiresAt,state:"PENDING",
-    },true);
-    this.state.uploads[hash(token)]={id:uploadId,org};
-    return {id:uploadId,putUrl:new URL(`demo/uploads/${token}`,this.base).href,expiresAt};
-  }
-  verifyUpload(token: string, mime: string|undefined, buf: Buffer) {
-    const marker=hash(token), item=this.state.uploads[marker];
-    check(item,"Upload link is invalid.",404,"not_found");
-    const row=this.get(`ORG#${item.org}`,`UPLOAD#${item.id}`);
-    check(row.state==="PENDING" && this.now<row.uploadUntil,"Upload link expired or already used.");
-    const valid=mime==="image/png" ? buf.subarray(0,8).equals(Buffer.from("89504e470d0a1a0a","hex")) :
-      mime==="image/jpeg" ? buf.subarray(0,3).equals(Buffer.from("ffd8ff","hex")) :
-      mime==="image/webp" && buf.subarray(0,4).toString()==="RIFF" && buf.subarray(8,12).toString()==="WEBP";
-    check(valid && row.mime===mime && buf.length===row.sizeBytes,"Upload type, signature or size does not match.",400,"validation_error");
-    this.touch(row,{state:"VERIFIED"});
-    delete this.state.uploads[marker];
-  }
-  evidence(data: Fields) {
-    if (data.uploadId) {
-      check(this.get(`ORG#${this.actor.org}`,`UPLOAD#${data.uploadId}`).state==="VERIFIED",
-            "Upload your photo before submitting.");
-    }
-    if (data.locationRef) this.owned(this.get(`LOC#${data.locationRef}`),"orgId");
-  }
-  createBatch(data: Fields) {
-    this.evidence(data);
-    check(data.source===(this.actor.role==="kitchen" ? "kitchen" : "external"),
-          "Batch source must match the workspace.",400,"validation_error");
-    if (data.serviceId) check(data.source==="kitchen" && this.rows("KitchenService")
-      .some(r=>r.orgId===this.actor.org && r.serviceId===data.serviceId),"Kitchen service not found.",404,"not_found");
-    const batchId=id();
-    const row=this.insert("Batch",`BATCH#${batchId}`,"META",{
-      ...data,batchId,org:this.actor.org,zone:"SD",available:data.qty,reserved:0,delivered:0,diverted:0,state:"HOLD",
-    },true);
-    this.event(batchId,"BatchSubmitted","Donation is awaiting review.",[row.org]);
-    return view(row,"batchId",batchFields);
-  }
-  batch(id: string) { return this.get(`BATCH#${id}`); }
-  getBatch(_: Fields,params: Fields) { return view(this.owned(this.batch(params.id)),"batchId",batchFields); }
-  listBatches() {
-    return {items:this.rows("Batch").filter(r=>this.actor.role==="admin" || r.org===this.actor.org)
-                                    .map(r=>view(r,"batchId",batchFields))};
-  }
-  addEvidence(data: Fields,params: Fields) {
-    const row=this.owned(this.batch(params.id)), {version,...evidence}=data;
-    this.version(row,version);
-    check(["HOLD","NEEDS_EVIDENCE"].includes(row.state),"Batch is no longer accepting evidence.");
-    check(Object.keys(evidence).length,"Supply at least one evidence field.",400,"validation_error");
-    this.evidence(evidence);
-    this.touch(row,{...evidence,state:"HOLD"});
-    this.event(row.batchId,"EvidenceSubmitted","Donor added evidence.",[row.org]);
-    return ack(row,"batchId");
-  }
-  listReviews(_: Fields,params: Fields) {
-    const batch=this.owned(this.batch(params.id));
-    return {items:this.rows("Review").filter(r=>r.batchId===batch.batchId)
-                      .map(r=>view(r,"reviewId",["decision","missing","reason","createdAt"]))};
-  }
-  reviewBatch(data: Fields,params: Fields) {
-    const batch=this.batch(params.id), {version,...review}=data;
-    this.version(batch,version);
-    check(["HOLD","NEEDS_EVIDENCE"].includes(batch.state),"Batch has already been reviewed.");
-    const decision=review.decision;
-    check(decision!=="HOLD","Choose an explicit review decision.",400,"validation_error");
-    if (decision==="NEEDS_EVIDENCE") check(review.missing.length,"List the missing evidence.",400,"validation_error");
-    const deadlines: Fields={};
-    if (decision==="APPROVED") {
-      check(batch.unit==="meal" && batch.storage && batch.locationRef && batch.cookedAt && !review.missing.length,
-            "Add preparation, handling and pickup evidence before approving.");
-      check(this.get(`ORG#${batch.org}`).verified,"Donor organization is unverified.");
-      check(batch.cookedAt<=this.now,"Preparation time cannot be in the future.");
-      check(this.now<review.cutoffAt && review.cutoffAt<review.useBy,
-            "Approval requires a future cutoff before the use-by time.",400,"validation_error");
-      Object.assign(deadlines,{cutoffAt:review.cutoffAt,useBy:review.useBy});
-    }
-    const reviewId=id();
-    const row=this.insert("Review",batch.PK,`REVIEW#${this.now}#${reviewId}`,
-      {...review,reviewId,batchId:batch.batchId,reviewerSub:this.actor.subject,ruleVersion:"demo-1"});
-    this.touch(batch,{state:decision,latestReviewId:reviewId,...deadlines});
-    this.event(batch.batchId,"ReviewRecorded",review.reason,[batch.org]);
-    return ack(row,"reviewId");
-  }
-  request(id: string) { return this.get(`REQ#${id}`); }
-  createRequest(data: Fields) {
-    this.owned(this.get(`LOC#${data.locationRef}`),"orgId");
-    check(data.receiveFrom<data.closeAt && this.now<data.closeAt,
-          "Enter a valid future receiving window.",400,"validation_error");
-    const requestId=id();
-    const row=this.insert("Request",`REQ#${requestId}`,"META",{
-      ...data,requestId,org:this.actor.org,zone:"SD",reserved:0,received:0,openQty:data.requested,
-      state:"OPEN",confirmedAt:this.now,
-    },true);
-    return view(row,"requestId",requestFields);
-  }
-  updateRequest(data: Fields,params: Fields) {
-    const row=this.owned(this.request(params.id)), {version,...changes}=data;
-    this.version(row,version);
-    if (changes.locationRef) this.owned(this.get(`LOC#${changes.locationRef}`),"orgId");
-    check(!row.reserved || Object.keys(changes).every(k=>k==="requested"),
-          "Release current allocations before changing delivery constraints.");
-    const requested=changes.requested??row.requested;
-    check(requested>=row.received+row.reserved,"Quantity cannot be less than received plus reserved.");
-    check((changes.receiveFrom??row.receiveFrom)<(changes.closeAt??row.closeAt),
-          "Enter a valid receiving window.",400,"validation_error");
-    this.touch(row,{...changes,openQty:requested-row.received-row.reserved,
-                    state:requested===row.received ? "FULFILLED" : "OPEN",confirmedAt:this.now});
-    return view(row,"requestId",requestFields);
-  }
-
-  approved(batch: Row) {
-    check(batch.state==="APPROVED" && batch.unit==="meal" && this.now<batch.cutoffAt && batch.cutoffAt<batch.useBy,
-          "Batch is not available for dispatch before its cutoff.");
-  }
-  route(batch: Row, stops: Omit<Stop,"eta"|"handoffMinutes">[], pickup: string): {stops:Stop[]; route:Route} {
-    let travelMinutes=0, elapsed=0, pickupBy=batch.cutoffAt;
-    const scheduled=stops.map((stop,index)=>{
-      const travel=index===0 ? 12 : 10;
-      travelMinutes+=travel;
-      elapsed+=travel;
-      const eta=addMinutes(pickup,elapsed);
-      const request=this.request(stop.requestId);
-      check(eta>=request.receiveFrom,"A shelter is not open at the expected arrival.");
-      elapsed+=3;
-      check(addMinutes(pickup,elapsed)<=request.closeAt,"A shelter closes before its handoff can finish.");
-      pickupBy=[pickupBy,addMinutes(request.closeAt,-elapsed)].sort()[0];
-      return {...stop,eta,handoffMinutes:3};
-    });
-    const completion=addMinutes(pickup,elapsed+25);
-    check(completion<=batch.useBy,"Route exceeds the consumption deadline.");
-    pickupBy=[pickupBy,addMinutes(batch.useBy,-elapsed-25)].sort()[0];
-    check(pickup<=pickupBy,"Pickup cutoff has passed.");
-    return {stops:scheduled,route:{travelMinutes,servingMinutes:15,bufferMinutes:10,pickupBy,
-            slackMinutes:Math.floor(minutesBetween(completion,batch.useBy)),source:"matrix"}};
-  }
-  simulatedPickup() { return [addMinutes(this.now,5),`${this.now.slice(0,10)}T14:45:00Z`].sort()[1]; }
-  proposePlan(data: Fields) {
-    const batch=this.batch(data.batchId);
-    this.approved(batch);
-    const capacities=this.rows("Shift").filter(s=>s.available && s.zone===batch.zone &&
-      s.shiftDate===this.now.slice(0,10) && !s.activeTripId).map(s=>Number(s.capacity));
-    check(capacities.length,"No driver is currently available.");
-    const allergens=new Set<string>(batch.allergens.map((a:string)=>a.toLowerCase()));
-    const priority: Record<string,number>={critical:0,high:1,normal:2};
-    const requests=this.rows("Request").filter(r=>r.state==="OPEN" && r.openQty>0 && r.zone===batch.zone &&
-      r.closeAt>this.now && (r.diet==="unspecified" || r.diet===batch.diet) &&
-      !r.allergenExclusions.some((a:string)=>allergens.has(a.toLowerCase())))
-      .sort((a,b)=>priority[a.urgency]-priority[b.urgency] ||
-                    a.closeAt.localeCompare(b.closeAt) || a.requestId.localeCompare(b.requestId)).slice(0,20);
-    const capacity=Math.min(batch.available,Math.max(...capacities));
-    const orders=requests.flatMap(a=>[[a],...requests.filter(b=>b!==a).map(b=>[a,b])]);
-    const candidates=[];
-    for (const order of orders) {
-      let remaining=capacity;
-      const proposed=order.map(r=>{
-        const qty=Math.min(remaining,r.openQty);
-        remaining-=qty;
-        return {allocationId:id(),requestId:r.requestId,qty};
-      });
-      if (proposed.some(s=>!s.qty)) continue;
-      try {
-        const result=this.route(batch,proposed,this.simulatedPickup());
-        const counts=[0,0,0];
-        order.forEach((r,i)=>{counts[priority[r.urgency]]+=proposed[i].qty;});
-        candidates.push({result,counts});
-      } catch (e) {
-        if (!(e instanceof DomainError) || e.status!==409) throw e;
-      }
-    }
-    candidates.sort((a,b)=>b.counts[0]-a.counts[0] || b.counts[1]-a.counts[1] ||
-                          b.counts[2]-a.counts[2] || a.result.route.travelMinutes-b.result.route.travelMinutes);
-    check(candidates.length,"No compatible route fits the available quantities and deadlines.");
-    const {stops,route}=candidates[0].result, planId=id();
-    const proposal=this.insert("RoutePlan",`PLAN#${planId}`,"META",{
-      planId,batchId:batch.batchId,zone:batch.zone,stops,route,
-      reason:"Selected compatible open shelter requests by urgency and receiving window.",
-      requestVersions:Object.fromEntries(stops.map(s=>[s.requestId,this.request(s.requestId).version])),
-      batchVersion:batch.version,expiresAt:[addMinutes(this.now,10),route.pickupBy].sort()[0],state:"PROPOSED",
-    },true);
-    return view(proposal,"planId",["batchId","stops","route","reason"]);
-  }
-  reservePlan(data: Fields) {
-    const plan=this.get(`PLAN#${data.planId}`);
-    check(plan.state==="PROPOSED" && this.now<plan.expiresAt,"Proposal has expired or was committed.");
-    const batch=this.batch(plan.batchId);
-    this.approved(batch);
-    this.version(batch,plan.batchVersion);
-    this.version(batch,data.batchVersion);
-    const {stops,route}=this.route(batch,plan.stops,this.simulatedPickup());
-    const total=stops.reduce((sum,s)=>sum+s.qty,0);
-    check(batch.available>=total,"Batch quantity changed.");
-    check(this.rows("Shift").some(s=>s.available && !s.activeTripId && s.zone===batch.zone &&
-      s.shiftDate===this.now.slice(0,10) && s.capacity>=total),"No driver can currently carry the reserved quantity.");
-    const tripId=id();
-    for (const {requestId,qty,allocationId} of stops) {
-      const request=this.request(requestId);
-      this.version(request,plan.requestVersions[requestId]);
-      check(request.state==="OPEN" && request.openQty>=qty,"Shelter demand changed.");
-      this.touch(request,{reserved:request.reserved+qty,openQty:request.openQty-qty});
-      const allocation=this.insert("Allocation",batch.PK,`ALLOC#${allocationId}`,{
-        allocationId,batchId:batch.batchId,req:requestId,tripId,qty,state:"RESERVED",cutoffAt:route.pickupBy,
-      },true);
-      this.insert("IdLookup",`LOOKUP#ALLOC#${allocationId}`,"META",{
-        publicId:allocationId,targetPK:allocation.PK,targetSK:allocation.SK,ownerOrg:request.org,
-      });
-    }
-    this.touch(batch,{available:batch.available-total,reserved:batch.reserved+total});
-    this.touch(plan,{state:"COMMITTED"});
-    const trip=this.insert("Trip",`TRIP#${tripId}`,"META",{
-      tripId,batchId:batch.batchId,zone:batch.zone,state:"OFFERED",claimVersion:1,stops,route,
-    },true);
-    this.event(tripId,"TripReserved",`Reserved ${total} meals across ${stops.length} stops.`,[batch.org]);
-    return ack(trip,"tripId");
-  }
-  allocations(trip: Row): Row[] {
-    return (trip.stops as Stop[]).map(s=>this.get(`BATCH#${trip.batchId}`,`ALLOC#${s.allocationId}`));
-  }
-  shift(subject: string) { return this.get(`USER#${subject}`,`SHIFT#${this.now.slice(0,10)}`); }
-  updateAvailability(data: Fields) {
-    const shift=this.shift(this.actor.subject);
-    check(!shift.activeTripId,"Finish or cancel the active trip before changing availability.");
-    this.touch(shift,{...data,lastSeen:this.now});
-    return view(shift,"sub",["version"]);
-  }
-  tripView(trip: Row): Fields {
-    const {role,subject,org}=this.actor;
-    const result=view(trip,"tripId",tripFields);
-    if (role==="admin") return result;
-    if (role==="volunteer") {
-      const declined=this.state.declined[trip.tripId]??[];
-      check(trip.driverSub===subject || (trip.state==="OFFERED" && !declined.includes(subject)),
-            "Trip is assigned to a different volunteer.",403,"forbidden");
+  async execute(ctx:Context) {
+    if (!ctx.key) {
+      const result=await this.operation(ctx);
+      ctx.verify?.(result);
       return result;
     }
-    const stops=(trip.stops as Stop[]).filter(s=>this.request(s.requestId).org===org);
-    check(stops.length,"Trip has no stop for your organization.",403,"forbidden");
-    return {...result,stops};
-  }
-  getTrip(_: Fields,params: Fields) { return this.tripView(this.get(`TRIP#${params.id}`)); }
-  detach(trip: Row) {
-    const driver=trip.driverSub;
-    delete trip.driverSub;
-    delete trip.claimUntil;
-    if (driver) {
-      const shift=this.shift(driver);
-      delete shift.activeTripId;
-      this.touch(shift);
+    const PK=`ACTOR#${this.actor.sub}`, SK=`OP#${ctx.operation}#${ctx.key}`;
+    const fingerprint=hash(canonical({data:ctx.data,params:ctx.params}));
+    const replay=(row:Row)=>{
+      check(row.fingerprint===fingerprint,"Idempotency key was used with a different payload.");
+      return row.result;
+    };
+    const previous=await this.ledger.get(PK,SK);
+    if (previous) return replay(previous);
+    const result=await this.operation(ctx);
+    ctx.verify?.(result);
+    if (this.changes.length && typeof result.id==="string") {
+      const eventId=uid();
+      this.insert("Event",`EVENT#${eventId}`,{id:eventId,org:this.actor.org,type:ctx.operation,
+        resourceId:result.id,at:this.now});
     }
-    return driver as string|undefined;
-  }
-  release(trip: Row,batch: Row,allocations: Row[]) {
-    let total=0;
-    for (const allocation of allocations) {
-      const request=this.request(allocation.req), qty=allocation.qty;
-      this.touch(request,{reserved:request.reserved-qty,openQty:request.openQty+qty});
-      this.touch(allocation,{state:"RELEASED",releasedQty:qty});
-      total+=qty;
+    this.insert("Operation",PK,{fingerprint,result,purgeAt:Math.floor(Date.parse(this.now)/1000)+86400},SK,false);
+    try {
+      await this.ledger.commit(this.changes);
+    } catch(error) {
+      if (!(error instanceof DomainError) || error.status!==409) throw error;
+      const winner=await this.ledger.get(PK,SK);
+      if (winner) return replay(winner);
+      throw error;
     }
-    this.touch(batch,{reserved:batch.reserved-total,available:batch.available+total});
-    this.touch(trip,{state:"CANCELLED",claimVersion:trip.claimVersion+1});
+    return result;
   }
-  changeTrip(data: Fields,params: Fields) {
-    const trip=this.get(`TRIP#${params.id}`), action=params.action;
-    this.version(trip,data.version);
-    const allocations=this.allocations(trip), batch=this.batch(trip.batchId);
-    const {role,subject}=this.actor;
-    const declined=this.state.declined[trip.tripId]??=[];
-    if (action==="accept" || action==="decline") {
-      check(role==="volunteer","A volunteer must accept or decline the offer.",403,"forbidden");
-      check(trip.state==="OFFERED" && this.now<=trip.route.pickupBy && !declined.includes(subject),
-            "This trip is no longer offered to this volunteer.");
-    } else {
-      check(role==="admin" || trip.driverSub===subject,"This volunteer does not hold the current claim.",403,"forbidden");
-    }
-    switch (action) {
-      case "accept": {
-        this.approved(batch);
-        const shift=this.shift(subject);
-        check(shift.available && !shift.activeTripId && shift.capacity>=allocations.reduce((sum,a)=>sum+a.qty,0),
-              "Volunteer is unavailable or capacity is insufficient.");
-        this.touch(shift,{activeTripId:trip.tripId});
-        this.touch(trip,{state:"CLAIMED",driverSub:subject,claimUntil:trip.route.pickupBy,claimVersion:trip.claimVersion+1});
-        allocations.forEach(a=>this.touch(a,{state:"CLAIMED"}));
-        break;
+  async location(id:string,org?:string) {
+    const row=this.scope(await this.get(`LOC#${id}`),false);
+    check(!org || row.org===org,"Location does not belong to the organization.",403,"forbidden");
+    check(typeof row.lng==="number" && typeof row.lat==="number","Location has no routing coordinates.",400,"validation_error");
+    return [row.lng,row.lat] as [number,number];
+  }
+  async operation({operation,data,params}:Context):Promise<Fields> {
+    const {role,org}=this.actor;
+    switch(operation) {
+      case "health": return {authenticated:true,seeded:false};
+      case "listBatches": return {items:(await this.zone("Batch")).filter(r=>role==="admin"||r.org===org).map(r=>summary(r,batchFields))};
+      case "getBatch": return summary(this.scope(await this.get(`BATCH#${params.id}`)),batchFields);
+      case "listReviews": {
+        const batch=this.scope(await this.get(`BATCH#${params.id}`));
+        return {items:(await this.ledger.list(batch.PK,{kind:"REVIEW#"})).map(r=>summary(r,["decision","missing","reason","createdAt"]))};
       }
-      case "decline":
-        declined.push(subject);
-        this.touch(trip);
-        break;
-      case "pickup":
-        check(role==="volunteer","The assigned volunteer must confirm pickup.",403,"forbidden");
-        check(trip.state==="CLAIMED" && this.now<=trip.claimUntil,"The pickup claim has expired.");
-        this.approved(batch);
-        this.touch(trip,{...this.route(batch,trip.stops,this.now),state:"IN_TRANSIT",custodyAt:this.now});
-        allocations.forEach(a=>this.touch(a,{state:"IN_TRANSIT"}));
-        break;
-      case "cancel": {
-        check(["CLAIMED","OFFERED"].includes(trip.state),"After pickup report a delay to the dispatcher.");
-        check(data.reason,"Provide a cancellation reason.",400,"validation_error");
-        const driver=this.detach(trip);
-        if (driver) declined.push(driver);
-        if (role==="admin") this.release(trip,batch,allocations);
-        else {
-          this.touch(trip,{state:"OFFERED",claimVersion:trip.claimVersion+1,reason:data.reason});
-          allocations.forEach(a=>this.touch(a,{state:"RESERVED"}));
-        }
-        break;
-      }
-      case "delay":
-        check(trip.state==="IN_TRANSIT","Only an in-transit trip can enter a custody hold.");
-        check(data.reason,"Provide a delay reason.",400,"validation_error");
-        this.touch(trip,{state:"CUSTODY_HOLD",reason:data.reason});
-        allocations.filter(a=>a.state==="IN_TRANSIT").forEach(a=>this.touch(a,{state:"CUSTODY_HOLD"}));
-        break;
-      default:
-        throw new DomainError(400,"validation_error","Unknown trip action.");
+      case "getEvidence": return this.getEvidence(params.id);
+      case "prepareUpload": return this.upload(data);
+      case "createBatch": return this.submit(data);
+      case "addEvidence": case "reviewBatch": return this.review(operation,data,params.id);
+      case "createRequest": case "updateRequest": return this.request(operation,data,params.id);
+      case "updateAvailability": return this.availability(data);
+      case "listServices": return {items:(await this.ledger.list(`KITCHEN#${org}`,{kind:"DAY#"})).map(r=>summary(r,["version","input","actuals"]))};
+      case "recordService": return this.recordService(data);
+      case "forecast": return this.forecast(data);
+      case "proposePlan": return this.plan(data.batchId);
+      case "reservePlan": return this.reserve(data);
+      case "getTrip": return this.visibleTrip(this.scope(await this.get(`TRIP#${params.id}`),false));
+      case "changeTrip": return this.changeTrip(params.id,params.action,data);
+      case "confirmReceipt": return this.receipt(data);
+      case "getRecovery": return summary(this.scope(await this.get(`RECOVERY#${params.id}`),true,"facility"),recoveryFields);
+      case "requestRecovery": return this.recovery(data);
+      case "changeRecovery": return this.changeRecovery(params.id,params.action,data);
+      case "getOperations": return this.operations(params.zone);
+      case "getImpact": return this.impact();
+      default: throw new DomainError(404,"not_found","Route not found.");
     }
-    this.event(trip.tripId,"TripChanged",`${action} → ${trip.state}.`,
-      [batch.org,subject,...allocations.map(a=>this.request(a.req).org)]);
-    return ack(trip,"tripId");
   }
-  confirmReceipt(data: Fields) {
-    const reference=this.owned(this.get(`LOOKUP#ALLOC#${data.allocationId}`),"ownerOrg");
-    const allocation=this.get(reference.targetPK,reference.targetSK);
-    const batch=this.batch(allocation.batchId), request=this.owned(this.request(allocation.req));
-    const trip=this.get(`TRIP#${allocation.tripId}`), receiptId=allocation.allocationId, qty=data.acceptedQty;
-    const sk=`RECEIPT#${receiptId}`, existing=this.state.records[key(batch.PK,sk)];
-    if (existing) {
-      check(qty===existing.acceptedQty,"This allocation already has a different receipt.");
-      return view(existing,"receiptId",receiptFields);
+  async upload(data:Fields) {
+    check(data.sizeBytes<=5_000_000,"Photo exceeds 5 MB.",400,"validation_error");
+    const id=uid(), objectKey=`private/${this.actor.org}/${id}`, expiresAt=minutes(this.now,5);
+    const putUrl=await this.providers.signPut(objectKey,data.mime,data.sizeBytes);
+    this.insert("Upload",`UPLOAD#${id}`,{id,org:this.actor.org,objectKey,...data,expiresAt}, "META",false);
+    return {id,putUrl,expiresAt};
+  }
+  async evidence(data:Fields):Promise<Fields> {
+    const verified:Fields={};
+    if (data.locationRef) await this.location(data.locationRef,this.actor.org);
+    if (data.uploadId) {
+      const upload=this.scope(await this.get(`UPLOAD#${data.uploadId}`));
+      verified.photoObjectKey=upload.objectKey;
+      verified.photoVersion=await this.providers.verifyObject(upload.objectKey,upload.mime,upload.sizeBytes);
     }
-    check(trip.state==="IN_TRANSIT" && allocation.state==="IN_TRANSIT",
-          "A delivery can only be confirmed after pickup and outside a custody hold.");
-    check(qty===allocation.qty,"Partial acceptance needs dispatcher review.");
-    const stops=trip.stops as Stop[], index=stops.findIndex(s=>s.allocationId===receiptId);
-    check(index>=0 && this.allocations(trip).slice(0,index).every(a=>a.state==="DELIVERED"),"Confirm the prior stop first.");
-    const stop=stops[index];
-    check(this.now>=addMinutes(stop.eta,stop.handoffMinutes) && request.receiveFrom<=this.now &&
-          this.now<=request.closeAt && addMinutes(this.now,25)<=batch.useBy,
-          "Handoff is outside the feasible receiving window.");
-    this.touch(allocation,{state:"DELIVERED",acceptedQty:qty});
-    this.touch(batch,{reserved:batch.reserved-qty,delivered:batch.delivered+qty});
-    const received=request.received+qty;
-    this.touch(request,{received,reserved:request.reserved-qty,state:received===request.requested ? "FULFILLED" : "OPEN"});
-    const receipt=this.insert("Receipt",batch.PK,sk,{
-      receiptId,allocationId:receiptId,batchId:batch.batchId,requestId:request.requestId,shelterOrg:request.org,
-      acceptedQty:qty,recipientSub:this.actor.subject,eventId:id(),confirmedAt:this.now,
+    if (data.cookedAt) check(data.cookedAt<=this.now,"Preparation time cannot be in the future.",400,"validation_error");
+    return verified;
+  }
+  async getEvidence(batchId:string) {
+    const row=this.scope(await this.get(`BATCH#${batchId}`));
+    const fields=summary(row,["cookedAt","storage","allergens","diet","locationRef","useBy","cutoffAt"]);
+    if (row.photoObjectKey && row.photoVersion) {
+      fields.photoUrl=await this.providers.signGet(row.photoObjectKey,row.photoVersion);
+      fields.photoExpiresAt=minutes(this.now,5);
+    }
+    return fields;
+  }
+  async submit(data:Fields) {
+    const verified=await this.evidence(data);
+    check(data.source===(this.actor.role==="kitchen"?"kitchen":"external"),"Batch source does not match your role.",400,"validation_error");
+    const id=uid();
+    const row=this.insert("Batch",`BATCH#${id}`,{
+      ...data,...verified,id,batchId:id,org:this.actor.org,available:data.qty,reserved:0,delivered:0,diverted:0,state:"HOLD",
     });
-    if (this.allocations(trip).every(a=>a.state==="DELIVERED")) {
-      const shift=this.shift(trip.driverSub);
-      delete shift.activeTripId;
-      this.touch(shift);
-      this.touch(trip,{state:"COMPLETED"});
+    return summary(row,batchFields);
+  }
+  async review(operation:string,data:Fields,id:string) {
+    const batch=this.scope(await this.get(`BATCH#${id}`));
+    this.version(batch,data.version);
+    check(["HOLD","NEEDS_EVIDENCE"].includes(batch.state),"Batch is no longer awaiting review.");
+    const {version,...fields}=data;
+    if (operation==="addEvidence") {
+      check(Object.keys(fields).length,"Supply at least one evidence field.",400,"validation_error");
+      const verified=await this.evidence(fields);
+      return ack(this.revise(batch,{...fields,...verified,state:"HOLD"}));
     }
-    this.event(receiptId,"DeliveryConfirmed",`Shelter confirmed ${qty} meals.`,[batch.org,request.org]);
-    return view(receipt,"receiptId",receiptFields);
+    const {decision,missing,reason,cutoffAt,useBy}=fields;
+    check(decision!=="HOLD","Choose a review decision.",400,"validation_error");
+    if (decision==="NEEDS_EVIDENCE") check(missing.length,"List the missing evidence.",400,"validation_error");
+    if (decision==="APPROVED") {
+      check(batch.unit==="meal" && batch.cookedAt<=this.now && batch.storage && batch.locationRef && !missing.length,
+            "The batch needs complete handling and pickup evidence.");
+      check(this.scope(await this.get(`ORG#${batch.org}`),false).verified,"The donating organization requires verification.");
+      check(this.now<cutoffAt && cutoffAt<useBy,"Enter eligible pickup and use-by deadlines.",400,"validation_error");
+    }
+    const idReview=uid();
+    this.revise(batch,{state:decision,latestReviewId:idReview,...(decision==="APPROVED"?{cutoffAt,useBy}:{})});
+    return ack(this.insert("Review",batch.PK,{id:idReview,reviewerSub:this.actor.sub,decision,missing,reason,cutoffAt,useBy},
+      `REVIEW#${this.now}#${idReview}`,false));
+  }
+  async request(operation:string,data:Fields,id?:string) {
+    const existing=operation==="updateRequest" ? this.scope(await this.get(`REQ#${id}`)) : undefined;
+    const {version,...fields}=data;
+    if (existing) {
+      this.version(existing,version);
+      check(existing.state!=="CLOSED","This request is closed.");
+      check(!existing.reserved || Object.keys(fields).every(k=>k==="requested"),
+            "Release active reservations before editing delivery constraints.");
+    }
+    const input={...existing,...fields};
+    await this.location(input.locationRef,this.actor.org);
+    check(input.receiveFrom<input.closeAt && this.now<input.closeAt,"Enter a valid receiving window.",400,"validation_error");
+    const reserved=existing?.reserved??0,received=existing?.received??0;
+    check(input.requested>=received+reserved,"Requested quantity would invalidate current reservations.");
+    const totals={...fields,reserved,received,openQty:input.requested-received-reserved,
+      state:input.requested===received?"FULFILLED":"OPEN"};
+    const requestId=id??uid();
+    const row=existing?this.revise(existing,totals):
+      this.insert("Request",`REQ#${requestId}`,{...totals,id:requestId,requestId,org:this.actor.org});
+    return summary(row,requestFields);
+  }
+  async availability(data:Fields) {
+    const pk=`USER#${this.actor.sub}`, existing=await this.ledger.get(pk,"SHIFT");
+    if (existing) this.scope(existing);
+    check(!existing?.activeTripId,"Finish or cancel the assigned trip first.");
+    return ack(existing?this.revise(existing,{...data,lastSeen:this.now}):
+      this.insert("Shift",pk,{...data,id:this.actor.sub,org:this.actor.org,sub:this.actor.sub,lastSeen:this.now},"SHIFT"));
+  }
+  async recordService(data:Fields) {
+    const {input,actuals}=data;
+    check(actuals.served+actuals.leftover<=actuals.cooked,"The portion totals exceed the cooked quantity.",400,"validation_error");
+    const pk=`KITCHEN#${this.actor.org}`, sk=`DAY#${input.serviceDate}#${input.slot}`;
+    const old=await this.ledger.get(pk,sk);
+    return ack(old?this.revise(this.scope(old),data):this.insert("KitchenService",pk,{...data,org:this.actor.org},sk,false));
+  }
+  async forecast(input:Fields) {
+    const history=(await this.ledger.list(`KITCHEN#${this.actor.org}`,{kind:"DAY#"}))
+      .filter(r=>r.zone===this.actor.zone && r.input.slot===input.slot && r.input.serviceDate<input.serviceDate && r.actuals && r.input.registered>0)
+      .sort((a,b)=>b.input.serviceDate.localeCompare(a.input.serviceDate)).slice(0,28);
+    check(history.length>=3,"Record at least three comparable past services to calculate a forecast.");
+    const rates=history.map(r=>Math.min(1,(r.actuals.served+r.actuals.unmet)/r.input.registered)).sort((a,b)=>a-b);
+    const at=(q:number)=>Math.ceil(input.registered*rates[Math.floor((rates.length-1)*q)]);
+    return {low:at(.2),high:at(.8),initial:at(.5),reserve:at(.8)-at(.5),modelVersion:"attendance-percentiles-1",
+            reason:`Calculated from ${rates.length} comparable recorded services.`};
   }
 
-  recovery(id: string) {
-    const row=this.rows("Recovery").find(r=>r.recoveryId===id);
-    check(row,"Recovery record not found.",404,"not_found");
-    return this.owned(row,"facility");
+  eligible(batch:Row) {
+    check(batch.state==="APPROVED" && batch.unit==="meal" && this.now<batch.cutoffAt && this.now<batch.useBy,
+          "Batch is outside its approved pickup window.");
   }
-  getRecovery(_: Fields,params: Fields) { return view(this.recovery(params.id),"recoveryId",recoveryFields); }
-  requestRecovery(data: Fields) {
-    const batch=this.batch(data.batchId);
-    check(batch.state==="RECOVERY_ONLY" && batch.unit==="g" && data.estimatedGrams<=batch.available &&
-          data.material===batch.material,"Choose an eligible, available recovery-only batch measured in grams.");
-    check(!this.rows("Recovery").some(r=>r.batchId===batch.batchId && r.state!=="DECLINED"),
-          "A recovery record already exists for the batch.");
-    const facility=this.rows("Organization").find(o=>o.kind==="recovery" && o.zone===batch.zone && o.verified &&
-      o.acceptedMaterials.includes(data.material) && o.capacityGrams>=data.estimatedGrams);
-    check(facility,"No configured facility accepts this material.");
-    const recoveryId=id();
-    const row=this.insert("Recovery",batch.PK,`RECOVERY#${recoveryId}`,{
-      ...data,recoveryId,facility:facility.orgId,zone:batch.zone,state:"REQUESTED",
-    },true);
-    this.insert("IdLookup",`LOOKUP#RECOVERY#${recoveryId}`,"META",
-      {publicId:recoveryId,targetPK:row.PK,targetSK:row.SK,ownerOrg:facility.orgId});
-    this.event(recoveryId,"RecoveryRequested","Recovery partner can review the material.",[facility.orgId]);
-    return ack(row,"recoveryId");
+  async route(batch:Row,stops:{allocationId:string;requestId:string;qty:number}[],pickupAt:string) {
+    let cursor=pickupAt,total=0,pickupBy=batch.cutoffAt;
+    let from=await this.location(batch.locationRef,batch.org);
+    const scheduled:Stop[]=[];
+    for (const stop of stops) {
+      const target=this.scope(await this.get(`REQ#${stop.requestId}`),false);
+      const to=await this.location(target.locationRef,target.org);
+      const travel=await this.providers.driveMinutes(from,to,cursor);
+      total+=travel;
+      const eta=minutes(cursor,travel),finish=minutes(eta,3);
+      check(target.receiveFrom<=eta && finish<=target.closeAt,"A shelter cannot receive this trip in its service window.");
+      const elapsed=(Date.parse(finish)-Date.parse(pickupAt))/60_000;
+      pickupBy=[pickupBy,minutes(target.closeAt,-elapsed)].sort()[0];
+      scheduled.push({...stop,eta,handoffMinutes:3});
+      cursor=finish;
+      from=to;
+    }
+    const servingMinutes=15,bufferMinutes=10,finish=minutes(cursor,servingMinutes+bufferMinutes);
+    pickupBy=[pickupBy,minutes(batch.useBy,-(Date.parse(finish)-Date.parse(pickupAt))/60_000)].sort()[0];
+    check(pickupAt<=pickupBy,"This route does not fit the recorded deadlines.");
+    return {stops:scheduled,route:{source:"location_service",travelMinutes:total,pickupBy,
+      servingMinutes,bufferMinutes,slackMinutes:Math.floor((Date.parse(batch.useBy)-Date.parse(finish))/60_000)}};
   }
-  changeRecovery(data: Fields,params: Fields) {
-    const row=this.recovery(params.id), facility=this.get(`ORG#${row.facility}`);
-    this.version(row,data.version);
-    switch(params.action) {
-      case "accept":
-        check(row.state==="REQUESTED" && facility.capacityGrams>=row.estimatedGrams &&
-              facility.acceptedMaterials.includes(row.material),"Facility cannot accept the collection.");
-        this.touch(facility,{capacityGrams:facility.capacityGrams-row.estimatedGrams});
-        this.touch(row,{state:"ACCEPTED"});
-        break;
-      case "decline":
-        check(["REQUESTED","ACCEPTED"].includes(row.state),"Collection custody has already changed.");
-        check(data.reason,"Provide a reason.",400,"validation_error");
-        if (row.state==="ACCEPTED") this.touch(facility,{capacityGrams:facility.capacityGrams+row.estimatedGrams});
-        this.touch(row,{state:"DECLINED",reason:data.reason});
-        break;
-      case "collect": {
-        check(row.state==="ACCEPTED" && data.grams,"Accept the collection and enter measured grams.");
-        const batch=this.get(row.PK);
-        check(batch.state==="RECOVERY_ONLY" && batch.available>=row.estimatedGrams,"Batch is no longer available for recovery.");
-        const extra=data.grams-row.estimatedGrams;
-        check(facility.capacityGrams>=extra,"Actual weight exceeds remaining facility capacity.");
-        this.touch(facility,{capacityGrams:facility.capacityGrams-extra});
-        this.touch(batch,{available:batch.available-row.estimatedGrams,diverted:batch.diverted+row.estimatedGrams});
-        this.touch(row,{state:"COLLECTED",collectedGrams:data.grams,collectedAt:this.now});
-        break;
+  async plan(id:string) {
+    const batch=this.scope(await this.get(`BATCH#${id}`),false);
+    this.eligible(batch);
+    const active=(await this.zone("Shift")).filter(s=>s.available&&!s.activeTripId);
+    const capacity=Math.min(batch.available,Math.max(0,...active.map(s=>s.capacity)));
+    check(capacity>0,"No available meals or volunteer capacity.");
+    const rank:Fields={critical:0,high:1,normal:2}, allergens=new Set<string>(batch.allergens.map((x:string)=>x.toLowerCase()));
+    const requests=(await this.zone("Request")).filter(r=>r.state==="OPEN" && r.openQty>0 && r.closeAt>this.now &&
+      (r.diet==="unspecified"||r.diet===batch.diet) && !r.allergenExclusions.some((x:string)=>allergens.has(x.toLowerCase())))
+      .sort((a,b)=>rank[a.urgency]-rank[b.urgency] || a.closeAt.localeCompare(b.closeAt)).slice(0,6);
+    let chosen:Awaited<ReturnType<Workflow["route"]>>|undefined;
+    const pickup=minutes(this.now,5);
+    for (let start=0;start<requests.length&&!chosen;start++) {
+      const first=requests[start], one={allocationId:uid(),requestId:first.requestId,qty:Math.min(capacity,first.openQty)};
+      if (one.qty<capacity && requests[start+1]) {
+        const second=requests[start+1];
+        try {chosen=await this.route(batch,[one,{allocationId:uid(),requestId:second.requestId,
+          qty:Math.min(capacity-one.qty,second.openQty)}],pickup);} catch(e) {if(!(e instanceof DomainError)||e.status!==409)throw e;}
       }
-      case "process":
-        check(row.state==="COLLECTED" && data.grams>0 && data.grams<=row.collectedGrams,
-              "Processed grams must be positive and cannot exceed collected grams.");
-        this.touch(facility,{capacityGrams:facility.capacityGrams+data.grams});
-        this.touch(row,{state:"PROCESSED",processedGrams:data.grams,processedAt:this.now});
-        break;
-      default: throw new DomainError(400,"validation_error","Unknown recovery action.");
+      if (!chosen) try {chosen=await this.route(batch,[one],pickup);} catch(e) {if(!(e instanceof DomainError)||e.status!==409)throw e;}
     }
-    if (data.proofRef) row.proofRef=data.proofRef;
-    this.event(row.recoveryId,"RecoveryChanged",`Recovery is ${row.state.toLowerCase()}.`,[row.facility]);
-    return ack(row,"recoveryId");
+    check(chosen,"No route fits the recorded receiving and use-by windows.");
+    const planId=uid(), expiresAt=[minutes(this.now,5),chosen.route.pickupBy].sort()[0];
+    const reason="Matched current shelter demand and volunteer capacity using live route estimates.";
+    this.insert("RoutePlan",`PLAN#${planId}`,{id:planId,batchId:id,...chosen,reason,expiresAt,
+      batchVersion:batch.version,requestVersions:Object.fromEntries(requests.map(r=>[r.requestId,r.version])),state:"PROPOSED",
+      purgeAt:Math.floor(Date.parse(expiresAt)/1000)+3600},"META",false);
+    return {id:planId,batchId:id,...chosen,reason};
   }
-  getImpact() {
-    const {role,org}=this.actor, source=["donor","kitchen"].includes(role);
-    const receipts=this.rows("Receipt").filter(r=>role==="admin" || (role==="shelter" && r.shelterOrg===org) ||
-      (source && this.get(r.PK).org===org));
-    const recovery=this.rows("Recovery").filter(r=>role==="admin" || (role==="recovery" && r.facility===org) ||
-      (source && this.get(r.PK).org===org));
-    return {mealsDelivered:receipts.reduce((sum,r)=>sum+r.acceptedQty,0),
-            gramsCollected:recovery.reduce((sum,r)=>sum+(r.collectedGrams??0),0),
-            gramsProcessed:recovery.reduce((sum,r)=>sum+(r.processedGrams??0),0)};
-  }
-  getOperations(_: Fields,params: Fields) {
-    const {role,org,subject}=this.actor;
-    if (params.zone && params.zone!=="SD") {
-      return {batches:[],requests:[],trips:[],recovery:[],events:[],
-              impact:{mealsDelivered:0,gramsCollected:0,gramsProcessed:0}};
+  async reserve(data:Fields) {
+    const plan=this.scope(await this.get(`PLAN#${data.planId}`),false);
+    check(plan.state==="PROPOSED" && this.now<plan.expiresAt,"Plan expired. Request a new route.");
+    const batch=this.scope(await this.get(`BATCH#${plan.batchId}`),false);
+    this.eligible(batch);this.version(batch,data.batchVersion);this.version(batch,plan.batchVersion);
+    const total=(plan.stops as Stop[]).reduce((sum,s)=>sum+s.qty,0);
+    check(batch.available>=total,"The available batch quantity changed.");
+    const {stops,route}=await this.route(batch,plan.stops,minutes(this.now,5));
+    const tripId=uid(), shelterOrgs=[];
+    for (const stop of stops) {
+      const request=this.scope(await this.get(`REQ#${stop.requestId}`),false);
+      this.version(request,plan.requestVersions[stop.requestId]);
+      check(request.state==="OPEN" && request.openQty>=stop.qty,"Shelter demand changed.");
+      shelterOrgs.push(request.org);
+      this.revise(request,{openQty:request.openQty-stop.qty,reserved:request.reserved+stop.qty});
+      this.insert("Allocation",`ALLOC#${stop.allocationId}`,{id:stop.allocationId,tripId,batchId:batch.batchId,
+        requestId:stop.requestId,org:request.org,qty:stop.qty,state:"RESERVED"},"META",false);
     }
-    const trips=[];
-    if (["admin","shelter","volunteer"].includes(role)) {
-      for (const trip of this.rows("Trip")) {
-        try { trips.push(this.tripView(trip)); }
-        catch(e) { if (!(e instanceof DomainError) || e.status!==403) throw e; }
+    this.revise(plan,{state:"COMMITTED"});
+    this.revise(batch,{available:batch.available-total,reserved:batch.reserved+total});
+    return ack(this.insert("Trip",`TRIP#${tripId}`,{id:tripId,tripId,batchId:batch.batchId,shelterOrgs,
+      stops,route,state:"OFFERED",declined:[]}));
+  }
+  async visibleTrip(trip:Row) {
+    const {role,sub,org}=this.actor, view=summary(trip,tripFields);
+    if (role==="admin") return view;
+    if (role==="volunteer") {
+      check(trip.driverSub===sub || (trip.state==="OFFERED" && !trip.declined.includes(sub)),
+        "Trip is outside your assignments.",403,"forbidden");
+      return view;
+    }
+    const stops=[];
+    for (const stop of trip.stops as Stop[]) {
+      if ((await this.get(`REQ#${stop.requestId}`)).org===org) stops.push(stop);
+    }
+    check(stops.length,"Trip has no stop for your organization.",403,"forbidden");
+    return {...view,stops};
+  }
+  async changeTrip(id:string,action:string,data:Fields) {
+    const trip=this.scope(await this.get(`TRIP#${id}`),false);
+    const batch=this.scope(await this.get(`BATCH#${trip.batchId}`),false);
+    this.version(trip,data.version);
+    const allocations=await Promise.all((trip.stops as Stop[]).map(s=>this.get(`ALLOC#${s.allocationId}`)));
+    const {role,sub}=this.actor;
+    const offered=trip.state==="OFFERED" && !trip.declined.includes(sub) && this.now<=trip.route.pickupBy;
+    if (["accept","decline"].includes(action)) {
+      check(role==="volunteer","Only a volunteer can respond to an offer.",403,"forbidden");
+      check(offered,"The trip is no longer offered.");
+    } else {
+      check(role==="admin" || trip.driverSub===sub,"You do not hold this claim.",403,"forbidden");
+    }
+    if (action==="decline") return ack(this.revise(trip,{declined:[...trip.declined,sub]}));
+    if (action==="accept") {
+      this.eligible(batch);
+      const shift=this.scope(await this.get(`USER#${sub}`,"SHIFT"));
+      check(shift.available && !shift.activeTripId && shift.capacity>=allocations.reduce((q,a)=>q+a.qty,0),
+        "The shift cannot carry this trip.");
+      this.revise(shift,{activeTripId:id});
+      for (const allocation of allocations) this.revise(allocation,{state:"CLAIMED"});
+      return ack(this.revise(trip,{state:"CLAIMED",driverSub:sub,claimUntil:trip.route.pickupBy}));
+    }
+    if (action==="pickup") {
+      check(role==="volunteer","The claimed volunteer must confirm pickup.",403,"forbidden");
+      check(trip.state==="CLAIMED" && this.now<=trip.claimUntil,"The claim is unavailable or expired.");
+      this.eligible(batch);
+      const result=await this.route(batch,trip.stops,this.now);
+      for (const allocation of allocations) this.revise(allocation,{state:"IN_TRANSIT"});
+      return ack(this.revise(trip,{...result,state:"IN_TRANSIT",custodyAt:this.now}));
+    }
+    check(data.reason,"Provide a reason for this action.",400,"validation_error");
+    if (action==="delay") {
+      check(trip.state==="IN_TRANSIT","Only an in-transit trip can enter custody hold.");
+      for (const allocation of allocations) if (allocation.state==="IN_TRANSIT") this.revise(allocation,{state:"CUSTODY_HOLD"});
+      return ack(this.revise(trip,{state:"CUSTODY_HOLD",reason:data.reason}));
+    }
+    check(action==="cancel","Unknown trip action.",400,"validation_error");
+    check(["OFFERED","CLAIMED"].includes(trip.state),"After pickup report a custody delay.");
+    if (trip.driverSub) {
+      const shift=this.scope(await this.get(`USER#${trip.driverSub}`,"SHIFT"),false);
+      check(shift.activeTripId===id,"The shift assignment changed.");
+      this.revise(shift,{activeTripId:null});
+    }
+    const next={driverSub:undefined,claimUntil:undefined,reason:data.reason,
+      declined:trip.driverSub?[...trip.declined,trip.driverSub]:trip.declined};
+    if (role==="volunteer" && this.now<trip.route.pickupBy) {
+      for (const allocation of allocations) this.revise(allocation,{state:"RESERVED"});
+      return ack(this.revise(trip,{...next,state:"OFFERED"}));
+    }
+    let total=0;
+    for (const a of allocations) {
+      const req=this.scope(await this.get(`REQ#${a.requestId}`),false);
+      this.revise(req,{reserved:req.reserved-a.qty,openQty:req.openQty+a.qty});
+      this.revise(a,{state:"RELEASED"});total+=a.qty;
+    }
+    this.revise(batch,{available:batch.available+total,reserved:batch.reserved-total});
+    return ack(this.revise(trip,{...next,state:"CANCELLED"}));
+  }
+  async counter(owner:string,delta:Fields) {
+    const pk=`IMPACT#${this.actor.zone}#${owner}`;
+    const row=await this.ledger.get(pk);
+    const totals=Object.fromEntries(["mealsDelivered","gramsCollected","gramsProcessed"]
+      .map(key=>[key,(row?.[key]??0)+(delta[key]??0)]));
+    if (row) this.revise(row,totals);
+    else this.insert("Impact",pk,totals,"META",false);
+  }
+  async counters(owners:string[],delta:Fields) {
+    for (const owner of new Set(["ZONE",...owners.map(o=>`ORG#${o}`)])) await this.counter(owner,delta);
+  }
+  async receipt(data:Fields) {
+    const alloc=this.scope(await this.get(`ALLOC#${data.allocationId}`));
+    const old=await this.ledger.get(`RECEIPT#${alloc.id}`);
+    if (old) {
+      check(old.acceptedQty===data.acceptedQty,"This allocation already has a different receipt.");
+      return summary(old,receiptFields);
+    }
+    const trip=this.scope(await this.get(`TRIP#${alloc.tripId}`),false),batch=this.scope(await this.get(`BATCH#${alloc.batchId}`),false);
+    const request=this.scope(await this.get(`REQ#${alloc.requestId}`));
+    check(alloc.state==="IN_TRANSIT" && trip.state==="IN_TRANSIT","A receipt requires an in-transit allocation.");
+    check(data.acceptedQty===alloc.qty,"Partial receipt needs authorized review.");
+    check(request.receiveFrom<=this.now && this.now<=request.closeAt &&
+      minutes(this.now,trip.route.servingMinutes+trip.route.bufferMinutes)<=batch.useBy,"The approved receiving deadline passed.");
+    const other=await Promise.all((trip.stops as Stop[]).filter(s=>s.allocationId!==alloc.id).map(s=>this.get(`ALLOC#${s.allocationId}`)));
+    const complete=other.every(a=>a.state==="DELIVERED");
+    const qty=alloc.qty;
+    this.revise(alloc,{state:"DELIVERED",acceptedQty:qty});
+    this.revise(batch,{reserved:batch.reserved-qty,delivered:batch.delivered+qty});
+    const received=request.received+qty;
+    this.revise(request,{received,reserved:request.reserved-qty,state:received===request.requested?"FULFILLED":request.state});
+    this.revise(trip,{state:complete?"COMPLETED":trip.state});
+    if (complete) {
+      const shift=this.scope(await this.get(`USER#${trip.driverSub}`,"SHIFT"),false);
+      check(shift.activeTripId===trip.id,"The current shift assignment changed.");
+      this.revise(shift,{activeTripId:null});
+    }
+    await this.counters([batch.org,request.org],{mealsDelivered:qty});
+    return summary(this.insert("Receipt",`RECEIPT#${alloc.id}`,{id:alloc.id,org:request.org,allocationId:alloc.id,
+      acceptedQty:qty,confirmedAt:this.now,recipientSub:this.actor.sub},"META",false),receiptFields);
+  }
+  async recovery(data:Fields) {
+    const batch=this.scope(await this.get(`BATCH#${data.batchId}`),false);
+    check(batch.state==="RECOVERY_ONLY" && batch.available>0 && !batch.recoveryId,"The batch cannot be dispatched for recovery.");
+    const partner=(await this.zone("Organization")).find(o=>o.kind==="recovery" && o.verified &&
+      o.acceptedMaterials?.includes(data.material) && o.capacityGrams>=data.estimatedGrams);
+    check(partner,"No verified facility has compatible capacity.");
+    const recoveryId=uid();
+    this.revise(batch,{recoveryId});
+    return ack(this.insert("Recovery",`RECOVERY#${recoveryId}`,{...data,id:recoveryId,
+      facility:partner.org,org:batch.org,state:"REQUESTED"}));
+  }
+  async changeRecovery(id:string,action:string,data:Fields) {
+    const item=this.scope(await this.get(`RECOVERY#${id}`),true,"facility");
+    this.version(item,data.version);
+    const facility=this.scope(await this.get(`ORG#${item.facility}`),false);
+    const batch=this.scope(await this.get(`BATCH#${item.batchId}`),false);
+    const proof=data.proofRef?{proofRef:data.proofRef}:{};
+    if (action==="accept") {
+      check(item.state==="REQUESTED" && facility.capacityGrams>=item.estimatedGrams &&
+        facility.verified && facility.acceptedMaterials.includes(item.material),"Facility cannot accept this collection.");
+      this.revise(facility,{capacityGrams:facility.capacityGrams-item.estimatedGrams});
+      return ack(this.revise(item,{state:"ACCEPTED"}));
+    }
+    if (action==="decline") {
+      check(["REQUESTED","ACCEPTED"].includes(item.state),"Collection custody has already changed.");
+      check(data.reason,"Provide a decline reason.",400,"validation_error");
+      if (item.state==="ACCEPTED") this.revise(facility,{capacityGrams:facility.capacityGrams+item.estimatedGrams});
+      this.revise(batch,{recoveryId:null});
+      return ack(this.revise(item,{state:"DECLINED",reason:data.reason}));
+    }
+    if (action==="collect") {
+      check(item.state==="ACCEPTED" && data.grams>0 && batch.state==="RECOVERY_ONLY" && batch.available>0,
+            "Collection requires an accepted record and measured grams.");
+      const capacityGrams=facility.capacityGrams+item.estimatedGrams-data.grams;
+      check(capacityGrams>=0,"The measured weight exceeds facility capacity.");
+      this.revise(facility,{capacityGrams});
+      this.revise(batch,{diverted:batch.diverted+batch.available,available:0});
+      await this.counters([facility.org,batch.org],{gramsCollected:data.grams});
+      return ack(this.revise(item,{...proof,state:"COLLECTED",collectedAt:this.now,collectedGrams:data.grams}));
+    }
+    check(action==="process" && item.state==="COLLECTED" && data.grams>0 && data.grams<=item.collectedGrams,
+      "Processing requires a collected amount and valid processed grams.");
+    this.revise(facility,{capacityGrams:facility.capacityGrams+data.grams});
+    await this.counters([facility.org,batch.org],{gramsProcessed:data.grams});
+    return ack(this.revise(item,{...proof,state:"PROCESSED",processedAt:this.now,processedGrams:data.grams}));
+  }
+  async impact() {
+    const owner=this.actor.role==="admin"?"ZONE":`ORG#${this.actor.org}`;
+    const row=await this.ledger.get(`IMPACT#${this.actor.zone}#${owner}`);
+    return {mealsDelivered:row?.mealsDelivered??0,gramsCollected:row?.gramsCollected??0,gramsProcessed:row?.gramsProcessed??0};
+  }
+  async operations(zone?:string) {
+    const {role,org}=this.actor;
+    check(!zone || zone===this.actor.zone,"Service area is outside your assignment.",403,"forbidden");
+    const [batches,requests,trips,recovery,events,impact]=await Promise.all([
+      this.zone("Batch"),this.zone("Request"),this.zone("Trip"),this.zone("Recovery"),this.zone("Event",30),this.impact(),
+    ]);
+    const visible=[];
+    if (["admin","shelter","volunteer"].includes(role)) for(const trip of trips) {
+      try {visible.push(await this.visibleTrip(trip));} catch(error) {
+        if (!(error instanceof DomainError) || error.status!==403) throw error;
       }
     }
-    const events=this.rows("Event").filter(r=>role==="admin" ||
-      (this.state.eventAudience[r.eventId]??[]).some(x=>x===subject || x===org))
-      .map(r=>({id:r.eventId,type:r.eventType,resourceId:r.resourceId,at:r.createdAt,reason:r.reason}))
-      .sort((a,b)=>b.at.localeCompare(a.at));
-    return {
-      batches:this.listBatches().items,requests:this.rows("Request").filter(r=>role==="admin" || r.org===org)
-                                                    .map(r=>view(r,"requestId",requestFields)),
-      trips,recovery:this.rows("Recovery").filter(r=>role==="admin" || r.facility===org)
-                                          .map(r=>view(r,"recoveryId",recoveryFields)),
-      events,impact:this.getImpact(),
-    };
-  }
-  advanceClock(clock: string) {
-    check(this.now<=clock && clock.slice(0,10)===this.now.slice(0,10),
-          "The clock moves forward within the demo date. Reset to start over.",400,"validation_error");
-    this.touch(this.get("DEMO#01","READY"),{clock});
-    for (const trip of this.rows("Trip")) {
-      if (["OFFERED","CLAIMED"].includes(trip.state) && clock>trip.route.pickupBy) {
-        const driver=this.detach(trip);
-        this.release(trip,this.batch(trip.batchId),this.allocations(trip));
-        this.event(trip.tripId,"TripExpired","Pickup cutoff passed and reservations were released.",driver?[driver]:[]);
-      }
-    }
-    return {clock:this.now};
+    return {batches:batches.filter(r=>role==="admin"||orgId(r)===org).map(r=>summary(r,batchFields)),
+      requests:requests.filter(r=>role==="admin"||orgId(r)===org).map(r=>summary(r,requestFields)),
+      trips:visible,recovery:recovery.filter(r=>role==="admin"||r.facility===org||r.org===org).map(r=>summary(r,recoveryFields)),
+      events:events.filter(r=>role==="admin"||r.org===org).map(r=>summary(r,["type","resourceId","at","reason"])),
+      impact};
   }
 }
