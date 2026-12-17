@@ -1,6 +1,6 @@
 import { api } from "./http.ts";
-import { SqliteRepository } from "./sqlite.ts";
-import { dynamoFromEnvironment } from "./dynamo.ts";
+import { SqliteRepository } from "./db/sqlite.ts";
+import { dynamoFromEnvironment } from "./db/dynamo.ts";
 
 const driver=process.env.NOURVIA_STORE??"sqlite";
 if (driver!=="sqlite" && driver!=="dynamodb") throw new Error("NOURVIA_STORE must be sqlite or dynamodb.");

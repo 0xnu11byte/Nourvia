@@ -41,7 +41,7 @@ export const key = (pk: string, sk = "META") => `${pk}|${sk}`;
 export const addMinutes = (at: string, minutes: number) =>
   new Date(Date.parse(at) + minutes * 60000).toISOString().replace(".000Z","Z");
 export const minutesBetween = (from: string,to: string) => (Date.parse(to)-Date.parse(from))/60000;
-const fixture: Row[] = JSON.parse(readFileSync(new URL("../demo-items.json", import.meta.url),"utf8"));
+const fixture: Row[] = JSON.parse(readFileSync(new URL("../../demo-items.json", import.meta.url),"utf8"));
 export function seed(): State {
   return { records: Object.fromEntries(fixture.map(row => [key(row.PK,row.SK),structuredClone(row)])),
            operations: {}, uploads: {}, declined: {}, eventAudience: {} };

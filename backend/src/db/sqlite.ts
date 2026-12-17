@@ -1,6 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
-import { seed } from "./model.ts";
-import type { Action, Repository, State } from "./model.ts";
+import { seed } from "../models/model.ts";
+import type { Action, Repository, State } from "../models/model.ts";
 
 export class SqliteRepository implements Repository {
   readonly database: DatabaseSync;

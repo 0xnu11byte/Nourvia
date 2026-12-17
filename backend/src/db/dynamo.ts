@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
-import { DomainError, hash, key, seed } from "./model.ts";
-import type { Action, Fields, Repository, Row, State } from "./model.ts";
+import { DomainError, hash, key, seed } from "../models/model.ts";
+import type { Action, Fields, Repository, Row, State } from "../models/model.ts";
 
 export const manifestKey=["DEMO_STORE#NOURVIA","MANIFEST"] as const;
 const maps=["operations","uploads","declined","eventAudience"] as const;

@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
-import { DomainError, ack, addMinutes, hash, id, key, minutesBetween, requireState as check, view } from "./model.ts";
-import type { Actor, Fields, Route, Row, State, Stop } from "./model.ts";
+import { DomainError, ack, addMinutes, hash, id, key, minutesBetween, requireState as check, view } from "../models/model.ts";
+import type { Actor, Fields, Route, Row, State, Stop } from "../models/model.ts";
 
 const batchFields = ["dish","qty","unit","state","version"];
 const requestFields = ["requested","reserved","received","openQty","version","state"];

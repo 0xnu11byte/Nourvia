@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { DomainError } from "./model.ts";
+import { DomainError } from "../models/model.ts";
 
 export type Schema = {
   $ref?: string; type?: string; format?: string; pattern?: string; enum?: unknown[];
@@ -16,7 +16,7 @@ export interface Operation {
 }
 type Contract = {paths: Record<string,Record<string,Operation>>;
   components: {schemas: Record<string,Schema>}};
-export const contract: Contract=JSON.parse(readFileSync(new URL("../openapi.json",import.meta.url),"utf8"));
+export const contract: Contract=JSON.parse(readFileSync(new URL("../../openapi.json",import.meta.url),"utf8"));
 
 export function validate(value: unknown,schema: Schema,path="value"): void {
   const fail=(message: string): never=> {throw new DomainError(400,"validation_error",`${path} ${message}`);};
