@@ -1,0 +1,7 @@
+# Repeatable demo
+
+Install backend and frontend deps and build static frontend. On Windows from root:
+`powershell -ExecutionPolicy Bypass -File ml/run_browser_demo.ps1`
+It opens Chrome/Edge in an isolated Playwright fixture, intercepting synthetic auth/config URL and connecting browser to the actual backend handler + trained JSON model. No production auth bypass, no real service, no AWS credentials. It automatically signs in fixture/fixture, displays Kitchen, sets 200 dinner registrations for 2026-02-01 and rice/dal, clear weather, generates real model inference, opens NOVA, submits explanation and 190-portions what-if, closes panel and changes rain, runs inference again. Browser remains open for manual exploration; close to exit. Static app still defaults to original mock preview outside this harness.
+
+Manual CLI: start `npm run ai:local` from backend (in-memory, X-Demo-Role kitchen, no browser CORS); POST /forecasts, then POST /ai/chat with exact forecastId, ask why or what-if. To compare actuals record service with same date/slot and fictional counts (e.g. cooked 200, served 175, unmet 0, leftover 25); query NOVA "Compare with actual" and forecast ID. Ingredient draft {recipeServings:1, recipeGrams:80} with forecast reference uses stored serving plan. If leftover remains use existing kitchen batch form; review remains HOLD. Original external 45-meal workflow is separate mock demo (root site Launch Interactive Demo); do not confuse with this ML harness. See backend/test/ml.test.ts and apps/web/tests/ml-browser.mjs for executable confirmation.

@@ -20,6 +20,12 @@ export const ForecastResultSchema = z.strictObject({
   reserve: z.int().min(0),
   modelVersion: z.string().min(1).max(2000),
   reason: z.string().min(1).max(2000),
+  forecastId: z.string().min(1).max(100).optional(),
+  forecastAt: z.iso.datetime().optional(),
+  historyCount: z.int().min(0).optional(),
+  estimateSource: z.enum(["recorded_history", "synthetic_ml_demo"]).optional(),
+  uncertaintyMethod: z.string().min(1).max(2000).optional(),
+  explanationFactors: z.array(z.string().min(1).max(2000)).optional(),
 });
 export const ServiceViewSchema = z.strictObject({
   id: z.string().regex(new RegExp("^[A-Za-z0-9_-]{1,100}$")),

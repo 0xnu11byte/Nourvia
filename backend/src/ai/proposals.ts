@@ -55,5 +55,5 @@ export async function confirmProposal(w:Workflow,id:string){
   if(change)check((change.expect??null)===guard.version,"Records changed while confirming.");
  }
  w.revise(p,{state:"CONFIRMED"});
- return {intent:"CONFIRMED",message:"Backend confirmed "+p.operation+". Review the refreshed dashboard.",source:"backend",card:{kind:p.operation==="forecast"?"forecast":"confirmation",data:result},id:result.id??p.id};
+ return {intent:"CONFIRMED",message:"Backend confirmed "+p.operation+". Review the refreshed dashboard.",source:"backend",card:{kind:p.operation==="forecast"?"forecast":"confirmation",data:result},id:result.id??result.forecastId??p.id,...(p.operation==="forecast"&&result.forecastId?{selectedId:result.forecastId}:{})};
 }

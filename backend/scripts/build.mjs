@@ -16,6 +16,7 @@ async function build(from,to) {
   }
 }
 await build(join(root,"src"),join(dest,"src"));
+for(const name of ["model.json","model.sha256"]) await copyFile(join(root,"src","ml",name),join(dest,"src","ml",name));
 await copyFile(join(root,"openapi.json"),join(dest,"openapi.json"));
 await writeFile(join(dest,"index.mjs"),'export { handler } from "./src/lambda.mjs";\n');
 if (process.argv.includes("--dependencies")) await cp(join(root,"node_modules"),join(dest,"node_modules"),{recursive:true});

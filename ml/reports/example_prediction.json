@@ -1,0 +1,13 @@
+{
+  "initial": 160,
+  "low": 143,
+  "high": 177,
+  "reserve": 7,
+  "modelVersion": "simulation-gradientboost-42-v1-9330c492eae8",
+  "reason": "Synthetic demonstration model; not validated on real kitchens. Reserve is unprepared capacity, not recorded waste.",
+  "estimateSource": "synthetic_ml_demo",
+  "uncertaintyMethod": "80% nominal chronological residual interval; empirical simulation coverage only",
+  "explanationFactors": [
+    "Recent comparable attendance median: 85% across 3 records."
+  ]
+}

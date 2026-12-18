@@ -1,3 +1,4 @@
+import {demoEligible,predictDemo} from "../ml/predict.ts";
 import {nova} from "../ai/supervisor.ts";
 import {
   canonical,
@@ -242,7 +243,7 @@ export class Workflow {
         return {
           items: (
             await this.ledger.list(`KITCHEN#${org}`, { kind: "DAY#" })
-          ).map((r) => summary(r, ["version", "input", "actuals"])),
+          ).filter(r=>r.zone===this.actor.zone&&r.org===org).map((r) => summary(r, ["version", "input", "actuals"])),
         };
       case "recordService":
         return this.recordService(data);
@@ -539,7 +540,7 @@ export class Workflow {
     )
       .filter(
         (r) =>
-          r.zone === this.actor.zone &&
+          r.zone === this.actor.zone && r.org === this.actor.org &&
           r.input.slot === input.slot &&
           r.input.serviceDate < input.serviceDate &&
           r.actuals &&
@@ -558,14 +559,29 @@ export class Workflow {
       .sort((a, b) => a - b);
     const at = (q: number) =>
       Math.ceil(input.registered * rates[Math.floor((rates.length - 1) * q)]);
-    return {
+    let result: Fields = {
       low: at(0.2),
       high: at(0.8),
       initial: at(0.5),
       reserve: at(0.8) - at(0.5),
       modelVersion: "attendance-percentiles-1",
       reason: `Calculated from ${rates.length} comparable recorded services.`,
+      estimateSource:"recorded_history",uncertaintyMethod:"Historical attendance-rate percentiles, not a calibrated prediction interval",
     };
+    if(demoEligible(this.actor.org)){
+      try{result=predictDemo(input,history);}
+      catch(error){console.warn(JSON.stringify({event:"forecast_demo_fallback",reason:error instanceof Error?error.message:"model unavailable"}));result.reason+=" Demonstration model unavailable; historical fallback.";}
+    }
+    const forecastId=uid();
+    result={...result,forecastId,forecastAt:this.now,historyCount:history.length};
+    this.insert("Forecast","FORECAST#"+forecastId,{id:forecastId,org:this.actor.org,input,result},"META",false);
+    this.insert("ForecastReference","KITCHEN#"+this.actor.org,{id:forecastId,org:this.actor.org,input,result},"PRED#"+this.now+"#"+forecastId,false);
+    // Preserve the old strict response shape for real operational clients.
+    if(!demoEligible(this.actor.org)){
+      const {low,high,initial,reserve,modelVersion,reason}=result;
+      return {low,high,initial,reserve,modelVersion,reason};
+    }
+    return result;
   }
 
   eligible(batch: Row) {

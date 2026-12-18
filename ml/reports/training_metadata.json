@@ -1,0 +1,270 @@
+{
+  "seed": 42,
+  "kitchens": 8,
+  "days": 730,
+  "sklearn": "1.8.0",
+  "numpy": "2.3.5",
+  "splits": {
+    "train": {
+      "n": 11299,
+      "start": "2024-01-01",
+      "end": "2025-05-24"
+    },
+    "validation": {
+      "n": 1669,
+      "start": "2025-05-25",
+      "end": "2025-08-06"
+    },
+    "calibration": {
+      "n": 811,
+      "start": "2025-08-07",
+      "end": "2025-09-11"
+    },
+    "test": {
+      "n": 2457,
+      "start": "2025-09-12",
+      "end": "2025-12-30"
+    }
+  },
+  "trials": [
+    {
+      "model": "Linear",
+      "parameters": {},
+      "fold_mae": [
+        12.139149888143177,
+        12.155182744158179
+      ],
+      "mean_mae": 12.147166316150678,
+      "seconds": 0.011897819998921477
+    },
+    {
+      "model": "Ridge",
+      "parameters": {
+        "alpha": 1
+      },
+      "fold_mae": [
+        12.105145413870247,
+        12.160575194727382
+      ],
+      "mean_mae": 12.132860304298815,
+      "seconds": 0.008966286999566364
+    },
+    {
+      "model": "Ridge",
+      "parameters": {
+        "alpha": 20
+      },
+      "fold_mae": [
+        12.272930648769576,
+        12.472738166566806
+      ],
+      "mean_mae": 12.37283440766819,
+      "seconds": 0.008196296001187875
+    },
+    {
+      "model": "Ridge",
+      "parameters": {
+        "alpha": 100
+      },
+      "fold_mae": [
+        12.787024608501119,
+        13.168963451168365
+      ],
+      "mean_mae": 12.977994029834742,
+      "seconds": 0.007930579000458238
+    },
+    {
+      "model": "RandomForest",
+      "parameters": {
+        "n_estimators": 45,
+        "max_depth": 5,
+        "min_samples_leaf": 10,
+        "random_state": 42,
+        "n_jobs": 2
+      },
+      "fold_mae": [
+        14.346308724832214,
+        14.596764529658477
+      ],
+      "mean_mae": 14.471536627245346,
+      "seconds": 0.5664566430004925
+    },
+    {
+      "model": "RandomForest",
+      "parameters": {
+        "n_estimators": 45,
+        "max_depth": 8,
+        "min_samples_leaf": 5,
+        "random_state": 42,
+        "n_jobs": 2
+      },
+      "fold_mae": [
+        11.639821029082775,
+        11.995805871779508
+      ],
+      "mean_mae": 11.817813450431142,
+      "seconds": 0.7708978610007762
+    },
+    {
+      "model": "ExtraTrees",
+      "parameters": {
+        "n_estimators": 45,
+        "max_depth": 5,
+        "min_samples_leaf": 5,
+        "random_state": 42,
+        "n_jobs": 2
+      },
+      "fold_mae": [
+        15.127069351230425,
+        15.059316956261235
+      ],
+      "mean_mae": 15.09319315374583,
+      "seconds": 0.2865289469991694
+    },
+    {
+      "model": "ExtraTrees",
+      "parameters": {
+        "n_estimators": 45,
+        "max_depth": 8,
+        "min_samples_leaf": 5,
+        "random_state": 42,
+        "n_jobs": 2
+      },
+      "fold_mae": [
+        12.030872483221476,
+        12.54523666866387
+      ],
+      "mean_mae": 12.288054575942674,
+      "seconds": 0.3970231319999584
+    },
+    {
+      "model": "GradientBoost",
+      "parameters": {
+        "n_estimators": 80,
+        "max_depth": 2,
+        "learning_rate": 0.08,
+        "random_state": 42
+      },
+      "fold_mae": [
+        11.789261744966442,
+        12.158178550029959
+      ],
+      "mean_mae": 11.9737201474982,
+      "seconds": 1.0512989290000405
+    },
+    {
+      "model": "GradientBoost",
+      "parameters": {
+        "n_estimators": 80,
+        "max_depth": 3,
+        "learning_rate": 0.08,
+        "random_state": 42
+      },
+      "fold_mae": [
+        10.659060402684563,
+        11.00718993409227
+      ],
+      "mean_mae": 10.833125168388417,
+      "seconds": 1.5503239890003897
+    },
+    {
+      "model": "HistGradientBoost",
+      "parameters": {
+        "max_iter": 100,
+        "max_leaf_nodes": 15,
+        "random_state": 42,
+        "early_stopping": false
+      },
+      "fold_mae": [
+        10.204474272930648,
+        10.442180946674656
+      ],
+      "mean_mae": 10.323327609802652,
+      "seconds": 0.3319719430000987
+    },
+    {
+      "model": "HistGradientBoost",
+      "parameters": {
+        "max_iter": 100,
+        "max_leaf_nodes": 31,
+        "random_state": 42,
+        "early_stopping": false
+      },
+      "fold_mae": [
+        10.28903803131991,
+        10.470341521869383
+      ],
+      "mean_mae": 10.379689776594645,
+      "seconds": 0.4320802799993544
+    }
+  ],
+  "selected": "GradientBoost",
+  "validation_rank": [
+    "HistGradientBoost",
+    "GradientBoost",
+    "RandomForest",
+    "Ridge",
+    "Linear",
+    "ExtraTrees"
+  ],
+  "best_parameters": {
+    "Linear": {},
+    "Ridge": {
+      "alpha": 1
+    },
+    "RandomForest": {
+      "n_estimators": 45,
+      "max_depth": 8,
+      "min_samples_leaf": 5,
+      "random_state": 42,
+      "n_jobs": 2
+    },
+    "ExtraTrees": {
+      "n_estimators": 45,
+      "max_depth": 8,
+      "min_samples_leaf": 5,
+      "random_state": 42,
+      "n_jobs": 2
+    },
+    "GradientBoost": {
+      "n_estimators": 80,
+      "max_depth": 3,
+      "learning_rate": 0.08,
+      "random_state": 42
+    },
+    "HistGradientBoost": {
+      "max_iter": 100,
+      "max_leaf_nodes": 15,
+      "random_state": 42,
+      "early_stopping": false
+    }
+  },
+  "train_seconds": {
+    "Linear": 0.00856627900066087,
+    "Ridge": 0.0034082259990100283,
+    "RandomForest": 0.44702329199935775,
+    "ExtraTrees": 0.24615563299994392,
+    "GradientBoost": 0.9707642730008956,
+    "HistGradientBoost": 0.2165972380007588
+  },
+  "artifact_bytes": 127481,
+  "sha256": "9330c492eae82d7c1c30d1a76f97978f98b7f72aa34ebe2ee5a857ff81c6602f",
+  "parity_max_abs": 1.7053025658242404e-13,
+  "independent_shift": {
+    "n": 1351,
+    "mae": 12.089563286454478,
+    "rmse": 15.987203431968004,
+    "wape": 7.604277726305596,
+    "bias": 2.9141376757957067,
+    "median_ae": 10.0,
+    "r2": 0.9510117457924527,
+    "shortfall": 6198,
+    "excess": 10135,
+    "short_days": 519,
+    "excess_days": 793,
+    "worst_shortfall": 54,
+    "total_pred": 218724,
+    "total_actual": 214787
+  },
+  "selection_policy": "lowest mean expanding-fold MAE among portable trained models; HGB challenger only; simulation only, no promotion to real operations"
+}

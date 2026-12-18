@@ -1,0 +1,25 @@
+{
+  "name": "UCI Daily Demand Forecasting Orders",
+  "doi": "10.24432/C5BC8T",
+  "license": "CC BY 4.0",
+  "source": "https://archive.ics.uci.edu/dataset/409/daily%2Bdemand%2Bforecasting%2Borders",
+  "rows": 60,
+  "columns": [
+    "Week of the month (first week, second, third, fourth or fifth week",
+    "Day of the week (Monday to Friday)",
+    "Non-urgent order",
+    "Urgent order",
+    "Order type A",
+    "Order type B",
+    "Order type C",
+    "Fiscal sector orders",
+    "Orders from the traffic controller sector",
+    "Banking orders (1)",
+    "Banking orders (2)",
+    "Banking orders (3)",
+    "Target (Total orders)"
+  ],
+  "missing": 0,
+  "sha256": "adf8dda021beae76b13b1cbb5b3c075d064f03b3353a711c1ddc357c6f89e924",
+  "usage": "Methodology only; not trained or included in meal metrics"
+}

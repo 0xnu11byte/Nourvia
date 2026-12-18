@@ -1,0 +1,10 @@
+{
+  "node": "v24.24.0",
+  "artifactBytes": 127481,
+  "initialLoadMs": 1.1327030000000065,
+  "p50Ms": 0.003424999999992906,
+  "p95Ms": 0.012669000000002484,
+  "samples": 2000,
+  "rssBytes": 63479808,
+  "note": "Local model computation only, excludes network/history, not Lambda cold start"
+}
