@@ -20,7 +20,7 @@ function Sketch({ i }: { i: number }) {
     <svg viewBox="0 0 180 78" className="wire">
       <path
         fill="none"
-        stroke="#b9f373"
+        stroke="#ff863d"
         strokeWidth="2"
         d={
           [

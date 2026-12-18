@@ -125,7 +125,7 @@ export default function MapView({
             {
               id: "bg",
               type: "background",
-              paint: { "background-color": "#d3e4d6" },
+              paint: { "background-color": "#e4e8ef" },
             },
             { id: "city", type: "raster", source: "city" },
           ],
@@ -209,9 +209,9 @@ export default function MapView({
     if (pts.length < 2) return;
     const color =
       status === "Replanning" || status === "Custody hold"
-        ? "#d87822"
+        ? "#b65720"
         : status === "Proposed"
-          ? "#336b91"
+          ? "#176b82"
           : "#087850";
     m.addSource("trip", {
       type: "geojson",

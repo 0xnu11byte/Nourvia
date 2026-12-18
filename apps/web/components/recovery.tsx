@@ -19,9 +19,9 @@ export default function Recovery({ send }: PanelProps) {
             className="ring"
             style={{
               background:
-                "conic-gradient(#c1fa71 " +
+                "conic-gradient(#25c58a " +
                 Math.min(100, (100 * r.weightKg) / Math.max(0.01, f.capacity)) +
-                "%, #396455 0)",
+                "%, #36465c 0)",
             }}
           >
             <div>

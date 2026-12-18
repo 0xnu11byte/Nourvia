@@ -255,17 +255,17 @@ export default function Story() {
                   <i /> AI-powered food intelligence
                 </small>
                 <h1>
-                  Prevent waste
+                  Every meal.
                   <br />
-                  <em>before it happens.</em>
+                  <em>Intelligently planned.</em>
                 </h1>
                 <p>
-                  Forecast demand, coordinate surplus, and track every portion
-                  through delivery or recovery.
+                  Forecast demand, prevent food waste, coordinate redistribution
+                  and track recovery in one connected platform.
                 </p>
                 <div className="actions">
                   <button className="lime" onClick={() => jump(1)}>
-                    Explore the Ecosystem <ArrowDown size={18} />
+                    Explore the Platform <ArrowDown size={18} />
                   </button>
                   <Link prefetch={false} className="ghost" href="/signin/">
                     <Play size={16} /> Launch Interactive Demo
@@ -431,7 +431,7 @@ export default function Story() {
                         : "M42 22 Q56 32 38 52"
                   }
                   fill="none"
-                  stroke="#c1fa71"
+                  stroke="#45d9f5"
                   strokeWidth=".6"
                 />
               </svg>
@@ -462,7 +462,7 @@ export default function Story() {
                 }}
                 onClick={() => jump(indexFor[i])}
               >
-                {i === 0 ? "Kitchen · " + demand : label}
+                {i === 0 ? "Forecast · " + demand + " portions" : label}
               </button>
             ))}
           </div>

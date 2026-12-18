@@ -2,7 +2,7 @@
   min-height: 100svh;
   padding: 4vh 7vw 6vh;
   background:
-    radial-gradient(ellipse at top right, #144736, transparent 68%),
+    radial-gradient(ellipse at top right, #263343, transparent 68%),
     var(--night);
 }
 .signin section {
@@ -29,13 +29,13 @@
 .roleGrid button {
   text-align: left;
   border-radius: 18px;
-  background: #bfffd70a;
-  border: 1px solid #d8fbe92e;
+  background: #ffffff09;
+  border: 1px solid #aab8cd2e;
   padding: clamp(16px, 2vw, 40px);
   text-transform: capitalize;
 }
 .roleGrid button[aria-pressed="true"] {
-  background: #1c4835;
+  background: #26364c;
   border-color: var(--lime);
   transform: translateY(-3px);
 }
@@ -45,7 +45,7 @@
   margin-bottom: 16px;
 }
 .roleGrid button span {
-  color: #c4e0d5;
+  color: #aab8cd;
 }
 .roleGrid h3 {
   font-size: 24px;
@@ -240,8 +240,8 @@ select {
   max-width: 100%;
   font-size: 16px;
   font-weight: 450;
-  background: #f8faf8;
-  border: 1px solid #c3d2c9;
+  background: #fafbfc;
+  border: 1px solid #cbd5e1;
   border-radius: 9px;
   padding: 11px;
   margin-top: 6px;
@@ -283,7 +283,7 @@ input[type="checkbox"] {
   color: white;
 }
 .outlineBtn {
-  border: 1px solid #aac8b4;
+  border: 1px solid #c5cdd9;
   color: var(--pine);
 }
 .danger {
@@ -359,7 +359,7 @@ input[type="checkbox"] {
   flex: none;
 }
 .toast {
-  background: #0e3428;
+  background: #101b30;
   color: white;
   position: fixed;
   bottom: 22px;
@@ -379,7 +379,7 @@ summary {
 .shade {
   position: fixed;
   inset: 0;
-  background: #01181280;
+  background: #080e1c80;
   z-index: 90;
 }
 .drawer {
@@ -403,14 +403,14 @@ summary {
   padding: 12px;
 }
 .desk .forecast {
-  background: linear-gradient(170deg, #ecfae6, white 65%);
+  background: linear-gradient(170deg, #e8f9fd, white 65%);
 }
 .forecast h2 {
   font-size: clamp(42px, 4vw, 72px);
   animation: come 0.4s both;
 }
 .desk .meter {
-  background: #f4a340;
+  background: #ffbd59;
   width: 100%;
 }
 .desk .meter i {
@@ -443,15 +443,15 @@ summary {
   justify-content: center;
   flex-direction: column;
   gap: 14px;
-  background: #f2f8ef;
-  border: 1px dashed #619477;
+  background: #f8f5f0;
+  border: 1px dashed #8797ab;
   padding: 24px;
   min-height: 260px;
   width: 100%;
   border-radius: 14px;
 }
 .drop:hover {
-  background: #e1f6d8;
+  background: #fff1df;
 }
 .drop img,
 .evidence {
@@ -477,7 +477,7 @@ progress {
   border-radius: 8px;
   height: 64px;
   margin: 30px 0;
-  background: #e0ecdf;
+  background: #e2e8f0;
   overflow: hidden;
 }
 .segments i {
@@ -485,10 +485,10 @@ progress {
   transition: width 0.5s;
 }
 .segments i:nth-child(2) {
-  background: repeating-linear-gradient(90deg, #f4a340 0 12px, #fff4 12px 14px);
+  background: repeating-linear-gradient(90deg, #ffbd59 0 12px, #fff4 12px 14px);
 }
 .segments i:last-child {
-  background: repeating-linear-gradient(90deg, #bad3bc 0 12px, #fff4 12px 14px);
+  background: repeating-linear-gradient(90deg, #b5c2d4 0 12px, #fff4 12px 14px);
 }
 .receiving .stats > div:not(:first-child) small:before {
   content: "";
@@ -500,7 +500,7 @@ progress {
   background: var(--amber);
 }
 .receiving .stats > div:last-child small:before {
-  background: #bad3bc;
+  background: #b5c2d4;
 }
 .receiving .line,
 .current {
@@ -553,7 +553,7 @@ progress {
 .skeleton {
   height: clamp(360px, 51svh, 740px);
   border-radius: 12px;
-  background: #d3e4d6;
+  background: #e4e8ef;
   margin: 12px 0;
 }
 .desk .mapBox {
@@ -587,7 +587,7 @@ progress {
   background: #9d5422;
 }
 .pin5 {
-  background: #62732f;
+  background: #755b90;
 }
 .pin6,
 .pin7 {
@@ -598,7 +598,7 @@ progress {
   outline: 4px solid #e7ad52;
 }
 .pin:hover {
-  background: #082b22;
+  background: #101b30;
 }
 .sheet article {
   box-shadow: none;
@@ -855,7 +855,7 @@ progress {
   padding: 24px;
   border-radius: var(--radius);
   background: var(--surface);
-  color: #113a2d;
+  color: #142033;
   min-width: 0;
 }
 .signin form label {
@@ -864,24 +864,37 @@ progress {
 .signin [role="alert"] {
   color: white;
 }
-.novaLauncher{position:fixed;z-index:45;bottom:22px;right:24px;border:1px solid #a9e6a8;border-radius:999px;background:#124c37;color:#fff;box-shadow:0 8px 26px #123c3544;display:flex;align-items:center;gap:9px;padding:13px 18px;font:700 14px inherit;cursor:pointer}
-.novaPanel{position:fixed;z-index:52;right:18px;bottom:86px;width:min(440px,calc(100vw - 26px));height:min(720px,calc(100dvh - 110px));background:#f8faf5;color:#16372a;border:1px solid #cee2d5;border-radius:22px;box-shadow:0 18px 70px #122e4144;display:flex;flex-direction:column;overflow:hidden}
+.novaLauncher{position:fixed;z-index:45;bottom:22px;right:24px;border:1px solid #45d9f5;border-radius:999px;background:#101b30;color:#fff;box-shadow:0 8px 26px #14203344;display:flex;align-items:center;gap:9px;padding:13px 18px;font:700 14px inherit;cursor:pointer}
+.novaPanel{position:fixed;z-index:52;right:18px;bottom:86px;width:min(440px,calc(100vw - 26px));height:min(720px,calc(100dvh - 110px));background:#f5f7fa;color:#142033;border:1px solid #dce2eb;border-radius:22px;box-shadow:0 18px 70px #122e4144;display:flex;flex-direction:column;overflow:hidden}
 .novaPanel[hidden]{display:none}
-.novaPanel>header{display:flex;align-items:center;gap:12px;background:#153c2f;color:#f1faed;padding:16px}
+.novaPanel>header{display:flex;align-items:center;gap:12px;background:#101b30;color:#f5f7fa;padding:16px}
 .novaPanel header strong,.novaPanel header small{display:block}
-.novaPanel header .btn{margin:0;margin-left:auto;color:white;border-color:#85a396;background:transparent;min-height:36px;padding:8px}
-.novaOrb{background:#c4f68d;color:#154532;border-radius:50%;padding:12px;display:grid;place-items:center;animation:novaGlow 3s ease-in-out infinite}
-@keyframes novaGlow{50%{box-shadow:0 0 20px #c4f68d88}}
+.novaPanel header .btn{margin:0;margin-left:auto;color:white;border-color:#8494aa;background:transparent;min-height:36px;padding:8px}
+.novaOrb{background:#45d9f5;color:#080e1c;border-radius:50%;padding:12px;display:grid;place-items:center;animation:novaGlow 3s ease-in-out infinite}
+@keyframes novaGlow{50%{box-shadow:0 0 20px #45d9f555}}
 @media(prefers-reduced-motion:reduce){.novaOrb{animation:none}}
 .novaBody{flex:1;min-height:0;overflow:auto;padding:16px;overscroll-behavior:contain}
-.novaMode{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#42745d}
+.novaMode{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#176b82}
 .novaSuggestions,.novaActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.novaSuggestions button,.novaNotice button{border:1px solid #bfd4c6;border-radius:12px;background:#fff;padding:10px;color:#184c36;font-size:13px;font-weight:600}
-.novaTurn{margin-top:15px}.novaQuestion{background:#dceedd;padding:10px 13px;border-radius:14px 14px 2px 14px;margin-left:20px;overflow-wrap:anywhere}
-.novaPanel article{background:white;padding:12px;margin:8px 0;border-radius:12px;border:1px solid #dce6dd;overflow-wrap:anywhere}
-.novaPanel article small{font-size:10px;color:#527767;text-transform:uppercase}
+.novaSuggestions button,.novaNotice button{border:1px solid #cbd5e1;border-radius:12px;background:#fff;padding:10px;color:#142033;font-size:13px;font-weight:600}
+.novaTurn{margin-top:15px}.novaQuestion{background:#e5f6fb;padding:10px 13px;border-radius:14px 14px 2px 14px;margin-left:20px;overflow-wrap:anywhere}
+.novaPanel article{background:white;padding:12px;margin:8px 0;border-radius:12px;border:1px solid #dce2eb;overflow-wrap:anywhere}
+.novaPanel article small{font-size:10px;color:#526174;text-transform:uppercase}
 .novaPanel article p{font-size:14px;margin:6px 0}
-.novaPanel dl{font-size:12px}.novaPanel dl>div{display:grid;grid-template-columns:minmax(70px,1fr) minmax(0,1.6fr);gap:7px;border-bottom:1px solid #e7eee6;padding:4px 0}.novaPanel dt{text-transform:capitalize;color:#547367}.novaPanel dd{margin:0;min-width:0;overflow-wrap:anywhere}
-.novaItem{border-left:2px solid #c1d8c7;padding-left:6px;margin:5px 0}.novaProposal{border-color:#c49138!important}.novaError{background:#fff1da;color:#7a380e;padding:10px;border-radius:8px}
-.novaTools{border-top:1px solid #dbe7dd;padding:12px;background:#fff;max-height:48%;overflow:auto}.novaTools form{display:flex;gap:6px;align-items:center;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important}.novaTools form button{margin:0;min-height:42px;padding:9px}.novaTools input,.novaTools textarea{font-size:14px;min-width:0;width:100%;padding:8px;box-sizing:border-box}.novaTools textarea{border:1px solid #c3d2c9;border-radius:8px}.novaTools label{margin:6px 0;font-size:12px}.novaTools summary{font-size:12px;cursor:pointer;margin-bottom:7px}.novaPhoto{display:flex;align-items:center;gap:6px}.novaPhoto input{font-size:11px;max-width:195px}.novaNotice{position:fixed;bottom:84px;right:24px;z-index:44;background:#fff;border:1px solid #c9e1ce;border-radius:14px;box-shadow:0 6px 24px #123c3525;padding:12px;width:min(270px,calc(100vw - 36px));font-size:12px}.novaNotice p{margin:5px 0}.novaNotice button{padding:5px 9px;margin-right:5px}.novaLoading{position:fixed;bottom:90px;right:24px;z-index:52;background:white;padding:16px;border-radius:12px}
+.novaPanel dl{font-size:12px}.novaPanel dl>div{display:grid;grid-template-columns:minmax(70px,1fr) minmax(0,1.6fr);gap:7px;border-bottom:1px solid #e2e8f0;padding:4px 0}.novaPanel dt{text-transform:capitalize;color:#526174}.novaPanel dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.novaItem{border-left:2px solid #45d9f5;padding-left:6px;margin:5px 0}.novaProposal{border-color:#c49138!important}.novaError{background:#fff1da;color:#7a380e;padding:10px;border-radius:8px}
+.novaTools{border-top:1px solid #dce2eb;padding:12px;background:#fff;max-height:48%;overflow:auto}.novaTools form{display:flex;gap:6px;align-items:center;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important}.novaTools form button{margin:0;min-height:42px;padding:9px}.novaTools input,.novaTools textarea{font-size:14px;min-width:0;width:100%;padding:8px;box-sizing:border-box}.novaTools textarea{border:1px solid #cbd5e1;border-radius:8px}.novaTools label{margin:6px 0;font-size:12px}.novaTools summary{font-size:12px;cursor:pointer;margin-bottom:7px}.novaPhoto{display:flex;align-items:center;gap:6px}.novaPhoto input{font-size:11px;max-width:195px}.novaNotice{position:fixed;bottom:84px;right:24px;z-index:44;background:#fff;border:1px solid #dce2eb;border-radius:14px;box-shadow:0 6px 24px #14203325;padding:12px;width:min(270px,calc(100vw - 36px));font-size:12px}.novaNotice p{margin:5px 0}.novaNotice button{padding:5px 9px;margin-right:5px}.novaLoading{position:fixed;bottom:90px;right:24px;z-index:52;background:white;padding:16px;border-radius:12px}
 @media(max-width:600px){.novaLauncher{right:12px;bottom:78px;padding:10px 14px}.novaPanel{right:0;bottom:0;width:100%;height:94dvh;border-radius:20px 20px 0 0}.novaNotice{bottom:137px;right:12px}.novaTools{padding-bottom:max(12px,env(safe-area-inset-bottom))}}
+
+/* Cloud workspaces and orange actions; retain green status indications. */
+.primary { background: var(--brand); color:var(--ink); }
+.primary:hover:not(:disabled) {background:var(--brand-hover);}
+.stats strong {color:var(--ink);}
+.desk .meter i { background:var(--intelligence-ink); }
+.desk .forecast h2 {color:var(--intelligence-ink);}
+.novaLauncher:hover {border-color:var(--brand); }
+.novaLauncher svg {color:var(--intelligence);}
+.novaPanel .novaBody h2 {font-size:clamp(27px, 6vw, 35px); margin:10px 0;letter-spacing:-.045em;}
+.novaPanel .novaMode {color:var(--intelligence-ink);}
+.novaPanel .novaTools form button {background:var(--brand);color:var(--ink);}
+.novaPanel .novaOrb {box-shadow:0 0 0 4px #45d9f51a;}

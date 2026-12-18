@@ -67,7 +67,7 @@ export default function Details() {
                 <path
                   key={x}
                   d={"M" + x + " 0 Q" + x + " 34 180 34 V65"}
-                  stroke={i === j ? "#c1fa71" : "#5b806c"}
+                  stroke={i === j ? "#45d9f5" : "#7889a3"}
                   strokeWidth="2"
                   fill="none"
                 />
@@ -186,7 +186,7 @@ export default function Details() {
                   " " +
                   (65 + p * 14)
                 }
-                stroke="#c1fa71"
+                stroke="#45d9f5"
                 strokeWidth="1.3"
                 fill="none"
               />
