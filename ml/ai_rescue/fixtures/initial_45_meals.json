@@ -1,0 +1,76 @@
+{
+  "schemaVersion": "1.0",
+  "requestId": "demo-initial",
+  "snapshotAt": "2026-12-17T14:30:00Z",
+  "now": "2026-12-17T14:30:00Z",
+  "simulated": true,
+  "batch": {
+    "id": "batch-45",
+    "state": "APPROVED",
+    "available": 45,
+    "reserved": 0,
+    "unit": "MEALS",
+    "portionIncrement": 1,
+    "dietTags": ["veg"],
+    "allergens": ["milk"],
+    "allergenInfoComplete": true,
+    "handlingRequirements": ["insulated"],
+    "location": "donor",
+    "readyAt": "2026-12-17T14:40:00Z",
+    "cutoffAt": "2026-12-17T15:00:00Z",
+    "useBy": "2026-12-17T15:45:00Z",
+    "loadingSeconds": 180,
+    "version": 1
+  },
+  "requests": [
+    {
+      "id": "request-A", "shelterId": "A", "location": "shelter-A",
+      "requested": 20, "received": 20, "reserved": 0, "openQty": 0,
+      "requiredDietTags": ["veg"], "excludedAllergens": [],
+      "openAt": "2026-12-17T14:30:00Z", "closeAt": "2026-12-17T15:45:00Z",
+      "confirmedAt": "2026-12-17T14:30:00Z", "handoffSeconds": 180, "version": 1
+    },
+    {
+      "id": "request-B", "shelterId": "B", "location": "shelter-B",
+      "requested": 80, "received": 40, "reserved": 10, "openQty": 30,
+      "requiredDietTags": ["veg"], "excludedAllergens": [],
+      "openAt": "2026-12-17T14:30:00Z", "closeAt": "2026-12-17T15:45:00Z",
+      "confirmedAt": "2026-12-17T14:30:00Z", "handoffSeconds": 180, "version": 1
+    },
+    {
+      "id": "request-C", "shelterId": "C", "location": "shelter-C",
+      "requested": 30, "received": 10, "reserved": 5, "openQty": 15,
+      "requiredDietTags": ["veg"], "excludedAllergens": [],
+      "openAt": "2026-12-17T14:30:00Z", "closeAt": "2026-12-17T15:45:00Z",
+      "confirmedAt": "2026-12-17T14:30:00Z", "handoffSeconds": 180, "version": 1
+    }
+  ],
+  "volunteers": [
+    {
+      "id": "volunteer-1", "available": true, "cancelled": false, "capacityMeals": 45,
+      "location": "v1-origin", "lastSeen": "2026-12-17T14:30:00Z",
+      "availableFrom": "2026-12-17T14:30:00Z", "availableUntil": "2026-12-17T16:00:00Z",
+      "handlingCapabilities": ["insulated"], "commitments": [], "claimVersion": 1
+    },
+    {
+      "id": "volunteer-2", "available": false, "cancelled": false, "capacityMeals": 45,
+      "location": "v2-origin", "lastSeen": "2026-12-17T14:30:00Z",
+      "availableFrom": "2026-12-17T14:30:00Z", "availableUntil": "2026-12-17T16:00:00Z",
+      "handlingCapabilities": ["insulated"], "commitments": [], "claimVersion": 1
+    }
+  ],
+  "travel": {
+    "asOf": "2026-12-17T14:30:00Z",
+    "source": "synthetic-fixed-matrix",
+    "legs": [
+      {"from": "v1-origin", "to": "donor", "seconds": 720},
+      {"from": "v2-origin", "to": "donor", "seconds": 240},
+      {"from": "donor", "to": "shelter-A", "seconds": 120},
+      {"from": "donor", "to": "shelter-B", "seconds": 720},
+      {"from": "donor", "to": "shelter-C", "seconds": 1200},
+      {"from": "shelter-B", "to": "shelter-C", "seconds": 600},
+      {"from": "shelter-C", "to": "shelter-B", "seconds": 900}
+    ]
+  },
+  "allocations": []
+}

@@ -1,0 +1,349 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Nourvia Rescue Proposal v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "enum": [
+        "1.0"
+      ]
+    },
+    "requestId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+    },
+    "snapshotAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "evaluatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "simulated": {
+      "type": "boolean"
+    },
+    "sourceFingerprint": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "policyVersion": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "expectedVersions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "entity": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "entity",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 1000
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "FEASIBLE",
+        "PARTIAL",
+        "NO_FEASIBLE_PLAN",
+        "BLOCKED"
+      ]
+    },
+    "generationMode": {
+      "type": "string",
+      "enum": [
+        "DETERMINISTIC",
+        "MODEL_ASSISTED",
+        "DETERMINISTIC_FALLBACK"
+      ]
+    },
+    "targetMeals": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000
+    },
+    "allocatedMeals": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000
+    },
+    "unallocatedMeals": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000
+    },
+    "selectedPlanId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "expiresAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "plans": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "planId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+          },
+          "volunteerId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+          },
+          "claimVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "routeStartedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "pickupArrivalAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "pickupCompletedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "allocatedMeals": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "travelSeconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "minimumSlackSeconds": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "stops": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "allocationRef": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+                },
+                "requestId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+                },
+                "shelterId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+                },
+                "qty": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000
+                },
+                "arrivalAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "handoffStartedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "handoffCompletedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "deadlineEvaluationAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "slackSeconds": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "onboardAfter": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000
+                }
+              },
+              "required": [
+                "allocationRef",
+                "requestId",
+                "shelterId",
+                "qty",
+                "arrivalAt",
+                "handoffStartedAt",
+                "handoffCompletedAt",
+                "deadlineEvaluationAt",
+                "slackSeconds",
+                "onboardAfter"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 8
+          },
+          "retainedAllocationIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+            },
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "planId",
+          "volunteerId",
+          "claimVersion",
+          "routeStartedAt",
+          "pickupArrivalAt",
+          "pickupCompletedAt",
+          "completedAt",
+          "allocatedMeals",
+          "travelSeconds",
+          "minimumSlackSeconds",
+          "stops",
+          "retainedAllocationIds"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 1000
+    },
+    "exclusions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+          },
+          "entityId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "entityId",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 10000
+    },
+    "searchComplete": {
+      "type": "boolean"
+    },
+    "evaluatedRoutes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000
+    },
+    "summary": {
+      "type": "string"
+    },
+    "modelExplanation": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+          },
+          "entityId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "entityId",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 1000
+    },
+    "nextAction": {
+      "type": "string",
+      "enum": [
+        "REVIEW_PROPOSAL",
+        "REFRESH_INPUT",
+        "COORDINATOR_REVIEW"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "requestId",
+    "snapshotAt",
+    "evaluatedAt",
+    "simulated",
+    "sourceFingerprint",
+    "policyVersion",
+    "expectedVersions",
+    "status",
+    "generationMode",
+    "targetMeals",
+    "allocatedMeals",
+    "unallocatedMeals",
+    "selectedPlanId",
+    "expiresAt",
+    "plans",
+    "exclusions",
+    "searchComplete",
+    "evaluatedRoutes",
+    "summary",
+    "modelExplanation",
+    "warnings",
+    "nextAction"
+  ],
+  "additionalProperties": false
+}

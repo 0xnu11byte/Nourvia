@@ -1,0 +1,490 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Nourvia Rescue Snapshot v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "enum": [
+        "1.0"
+      ]
+    },
+    "requestId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+    },
+    "snapshotAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "now": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "simulated": {
+      "type": "boolean"
+    },
+    "batch": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "HOLD",
+            "APPROVED",
+            "REJECTED",
+            "EXPIRED"
+          ]
+        },
+        "available": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "reserved": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "MEALS"
+          ]
+        },
+        "portionIncrement": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "dietTags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+          },
+          "maxItems": 30,
+          "uniqueItems": true
+        },
+        "allergens": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+          },
+          "maxItems": 30,
+          "uniqueItems": true
+        },
+        "allergenInfoComplete": {
+          "type": "boolean"
+        },
+        "handlingRequirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+          },
+          "maxItems": 30,
+          "uniqueItems": true
+        },
+        "location": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+        },
+        "readyAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "cutoffAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "useBy": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "loadingSeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "id",
+        "state",
+        "available",
+        "reserved",
+        "unit",
+        "portionIncrement",
+        "dietTags",
+        "allergens",
+        "allergenInfoComplete",
+        "handlingRequirements",
+        "location",
+        "readyAt",
+        "cutoffAt",
+        "useBy",
+        "loadingSeconds",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "requests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+          },
+          "shelterId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+          },
+          "location": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+          },
+          "requested": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "received": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "reserved": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "openQty": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "requiredDietTags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+            },
+            "maxItems": 30,
+            "uniqueItems": true
+          },
+          "excludedAllergens": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+            },
+            "maxItems": 30,
+            "uniqueItems": true
+          },
+          "openAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "closeAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "confirmedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "handoffSeconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 86400
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "shelterId",
+          "location",
+          "requested",
+          "received",
+          "reserved",
+          "openQty",
+          "requiredDietTags",
+          "excludedAllergens",
+          "openAt",
+          "closeAt",
+          "confirmedAt",
+          "handoffSeconds",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 8
+    },
+    "volunteers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "cancelled": {
+            "type": "boolean"
+          },
+          "capacityMeals": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "location": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+          },
+          "lastSeen": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "availableFrom": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "availableUntil": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "handlingCapabilities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+            },
+            "maxItems": 30,
+            "uniqueItems": true
+          },
+          "commitments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "end": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "start",
+                "end"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 30
+          },
+          "claimVersion": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "available",
+          "cancelled",
+          "capacityMeals",
+          "location",
+          "lastSeen",
+          "availableFrom",
+          "availableUntil",
+          "handlingCapabilities",
+          "commitments",
+          "claimVersion"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 20
+    },
+    "travel": {
+      "type": "object",
+      "properties": {
+        "asOf": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "legs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+              },
+              "seconds": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 86400
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "seconds"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 1000
+        }
+      },
+      "required": [
+        "asOf",
+        "source",
+        "legs"
+      ],
+      "additionalProperties": false
+    },
+    "allocations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+          },
+          "batchId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+          },
+          "requestId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+          },
+          "tripId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+          },
+          "driverId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+          },
+          "qty": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "RESERVED",
+              "CLAIMED",
+              "IN_TRANSIT",
+              "CUSTODY_HOLD",
+              "DELIVERED",
+              "RELEASED"
+            ]
+          },
+          "holdUntil": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "batchId",
+          "requestId",
+          "tripId",
+          "driverId",
+          "qty",
+          "state",
+          "holdUntil",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 100
+    },
+    "cancellation": {
+      "type": "object",
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+        },
+        "tripId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+        },
+        "volunteerId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "revokedClaimVersion": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "claimRevoked": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "eventId",
+        "tripId",
+        "volunteerId",
+        "occurredAt",
+        "revokedClaimVersion",
+        "claimRevoked"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "requestId",
+    "snapshotAt",
+    "now",
+    "simulated",
+    "batch",
+    "requests",
+    "volunteers",
+    "travel",
+    "allocations"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nourvia-ai-rescue"
+version = "0.1.0"
+description = "Standalone, deterministic, proposal-only food rescue planning"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+bedrock = ["strands-agents>=1,<2", "boto3>=1.35,<2"]
+
+[project.scripts]
+nourvia-rescue = "ml.ai_rescue.cli:main"
+
+[tool.setuptools]
+packages = ["ml.ai_rescue", "ml.ai_rescue.adapters"]
+package-dir = {"ml.ai_rescue" = "."}
+include-package-data = false
+
+[tool.setuptools.package-data]
+"ml.ai_rescue" = ["fixtures/*.json", "contracts/*.json", "contracts/*.md"]
