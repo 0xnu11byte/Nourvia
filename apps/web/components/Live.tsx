@@ -17,7 +17,8 @@ import {
   ResponsiveContainer,
   ReferenceLine,
 } from "recharts";
-import { connect, signOut, type Config } from "@/lib/cognito";
+import type { AuthSession, Config } from "@/lib/cognito";
+import AuthPortal from "./auth/AuthPortal";
 import { Client, ApiError } from "@/lib/transport";
 import {
   allowedTrip,
@@ -38,82 +39,30 @@ const Nova=dynamic(()=>import("./assistant/Launcher"),{ssr:false});
 const msg = (e: unknown) =>
   e instanceof Error ? e.message : "Request failed.";
 export default function Live({ config }: { config: Config }) {
-  const [client, set] = useState<Client>(),
-    [err, error] = useState(""),
-    [busy, wait] = useState(false);
-  const router = useRouter(),
-    path = usePathname();
-  const role = client?.identity.role;
-  useEffect(() => {
-    if (role && path.split("/")[1] !== role) router.replace("/" + role + "/");
-  }, [path, role, router]);
-  const exit = useCallback(
-    async (reason: string) => {
-      set(undefined);
-      error(reason);
-      wait(true);
-      try {
-        await signOut();
-      } catch {
-        error("Sign out incomplete. Reload this page.");
-      } finally {
-        wait(false);
-      }
-      router.replace("/signin/");
-    },
-    [router],
-  );
-  if (client) return <Desk client={client} exit={exit} novaEnabled={config.novaEnabled!==false}/>;
-  return (
-    <main className="signin">
-      <Logo />
-      <section>
-        <small>Nourvia · Cognito</small>
-        <h1>Sign in</h1>
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault();
-            if (busy) return;
-            const d = new FormData(e.currentTarget);
-            wait(true);
-            error("");
-            try {
-              set(
-                await connect(
-                  config,
-                  String(d.get("username")),
-                  String(d.get("password")),
-                ),
-              );
-            } catch (e) {
-              error(msg(e));
-            } finally {
-              wait(false);
-            }
-          }}
-        >
-          <label>
-            Username
-            <input name="username" autoComplete="username" required />
-          </label>
-          <label>
-            Password
-            <input
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-            />
-          </label>
-          <Button type="submit" disabled={busy}>
-            Sign in
-          </Button>
-        </form>
-        <p role="alert">{err}</p>
-      </section>
-    </main>
-  );
+  const [session,setSession]=useState<AuthSession>();
+  const [err,error]=useState("");
+  const router=useRouter(), path=usePathname();
+  const client=session?.client, role=client?.identity.role;
+  useEffect(()=>{
+    if(role&&path.split("/")[1]!==role)router.replace("/"+role+"/");
+  },[path,role,router]);
+  const exit=useCallback((reason:string)=>{
+    session?.clear();
+    setSession(undefined);
+    error(reason);
+    router.replace("/partner-access/");
+  },[router,session]);
+  useEffect(()=>{
+    if(!session)return;
+    const timeout=setTimeout(()=>exit("Your session expired. Sign in again."),Math.max(0,Math.min(2147483647,session.expiresAt-Date.now())));
+    return ()=>clearTimeout(timeout);
+  },[session,exit]);
+  useEffect(()=>()=>session?.clear(),[session]);
+  if(client)return <Desk client={client} exit={exit} novaEnabled={config.novaEnabled!==false}/>;
+  const registration=path.split("/")[1]==="register";
+  return <AuthPortal key={registration?"registration":"sign-in"} config={config} initialRegistration={registration} notice={err} onAuthenticated={setSession}/>;
 }
+
 type Snapshot = {
   ops: Result<"operations">;
   batches: Result<"batches">["items"];

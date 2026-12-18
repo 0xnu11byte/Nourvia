@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { roles, titles } from "@/lib/fixtures";
@@ -86,6 +87,7 @@ export default function Signin() {
           </button>
         ))}
       </div>
+      <Link className="auth-demo-entry" href="/partner-access/">Preview partner sign-in <ArrowUpRight size={17}/></Link>
       {err && <p role="alert">{err}</p>}
     </main>
   );
