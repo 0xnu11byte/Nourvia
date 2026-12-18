@@ -64,7 +64,10 @@ Malformed inputs raise `InputError` rather than returning BLOCKED. No supply or
 no outstanding allocations produces NO_FEASIBLE_PLAN with `targetMeals=0`.
 
 `plans` is a ranked list of alternatives. Only `selectedPlanId` is recommended;
-do not reserve every plan. `exclusions` includes failed alternatives, so a
+do not reserve every plan. `plans[0]` is always the selected candidate. The optional
+agent may choose another returned candidate only when allocated meals, minimum
+food-deadline slack, and travel seconds tie the deterministic best. Other plans
+retain their deterministic order. `exclusions` includes failed alternatives, so a
 successful response can include route rejection reasons. `generationMode` records
 whether a model explanation was requested and validated. Model text never
 authorizes an action. Render it as escaped text, and use structured fields for
@@ -120,4 +123,13 @@ facility acceptance, disposal, and custody transfers belong to separate workflow
 
 There are deliberately no database clients, HTTP clients, auth middleware, or
 business-state write callbacks in the deterministic module. The optional model
-adapter adds only an untrusted explanation. Backend deployment can omit it.
+adapter inspects copied read-only views and returns a known, equally ranked plan
+ID plus an untrusted explanation. The service resolves that ID from its own
+candidate list and independently validates it again. No model-supplied quantities,
+times or allocations are accepted. Backend deployment can omit the adapter.
+
+The Python signature and input/output JSON schemas remain at version 1.0.
+Existing custom `explain(plan)` adapters remain compatible and cannot select
+another plan. New `select(context)` adapters use a private, bounded inspection
+context; this is not an extension to the backend snapshot contract. Neither
+adapter interface receives references to the authoritative caller's mutable state.

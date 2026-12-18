@@ -3,6 +3,7 @@
 import copy
 from datetime import timedelta
 
+from .agent_context import build_agent_context, objective_rank, validate_decision
 from .eligibility import issue
 from .planner import feasible_plans, fingerprint
 from .policy import PlanningPolicy
@@ -11,7 +12,7 @@ from .validation import validate_plan
 
 
 def propose_rescue(payload, *, policy=None, adapter=None):
-    """Plan from a plain dict. Optional adapter receives only a selected safe plan.
+    """Plan from a plain dict; optional adapters inspect copied validated views.
 
     InputError means invalid input. Valid but infeasible/blocked inputs produce a
     typed domain response. No AWS imports, network access or persistence by default.
@@ -24,6 +25,34 @@ def propose_rescue(payload, *, policy=None, adapter=None):
     for plan in plans:
         validate_plan(plan, snapshot, policy)
     selected = plans[0] if plans else None
+    explanation = None
+    adapter_failed = False
+    if adapter is not None and selected:
+        try:
+            if callable(getattr(adapter, "select", None)):
+                context = build_agent_context(snapshot, plans, result["exclusions"], policy)
+                # Keep the trusted allowlist separate from the adapter's copy.
+                allowed_ids = list(context["selectablePlanIds"])
+                decision = adapter.select(copy.deepcopy(context))
+            else:
+                # Phase 1 custom explain(plan) adapters remain supported.
+                allowed_ids = [selected["planId"]]
+                decision = adapter.explain(copy.deepcopy(selected))
+            validate_decision(decision, allowed_ids)
+            candidate = next(p for p in plans if p["planId"] == decision["planId"])
+            if objective_rank(candidate) != objective_rank(plans[0]):
+                raise ValueError("Agent selection must tie the deterministic best")
+            validate_plan(candidate, snapshot, policy)
+            explanation = decision["explanation"]
+            selected = candidate
+            # Preserve plans[0] == selectedPlanId for existing CLI/backend callers.
+            # All other candidates retain their deterministic ordering.
+            plans = [selected] + [p for p in plans if p["planId"] != selected["planId"]]
+        except Exception:
+            adapter_failed = True
+            # No output fields or plans have been changed before full validation.
+            selected = result["plans"][0]
+            plans = result["plans"]
     total = selected["allocatedMeals"] if selected else 0
     if result["blocked"]:
         status = "BLOCKED"
@@ -62,20 +91,11 @@ def propose_rescue(payload, *, policy=None, adapter=None):
         "modelExplanation": None, "warnings": [],
         "nextAction": "REVIEW_PROPOSAL" if selected else ("REFRESH_INPUT" if status == "BLOCKED" else "COORDINATOR_REVIEW"),
     }
-    if adapter is not None and selected:
-        try:
-            # Adapter never receives the mutable authoritative snapshot or plan.
-            explanation = adapter.explain(copy.deepcopy(selected))
-            validate_json(explanation, {
-                "type": "object", "properties": {
-                    "planId": {"type": "string", "enum": [selected["planId"]]},
-                    "explanation": {"type": "string", "minLength": 1, "maxLength": 2000}},
-                "required": ["planId", "explanation"], "additionalProperties": False,
-            })
-            response["modelExplanation"] = explanation["explanation"]
-            response["generationMode"] = "MODEL_ASSISTED"
-        except Exception:
-            response["generationMode"] = "DETERMINISTIC_FALLBACK"
-            response["warnings"].append(issue("MODEL_UNAVAILABLE_OR_INVALID", "adapter", "Using the validated deterministic proposal."))
+    if explanation is not None and not adapter_failed:
+        response["modelExplanation"] = explanation
+        response["generationMode"] = "MODEL_ASSISTED"
+    elif adapter_failed:
+        response["generationMode"] = "DETERMINISTIC_FALLBACK"
+        response["warnings"].append(issue("MODEL_UNAVAILABLE_OR_INVALID", "adapter", "Using the validated deterministic proposal."))
     validate_json(response, OUTPUT_SCHEMA)
     return response

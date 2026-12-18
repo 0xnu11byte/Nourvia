@@ -88,8 +88,9 @@ else:
 
 `propose_rescue(payload, *, policy=None, adapter=None) -> dict` is the integration
 boundary. It copies input, validates it, returns a JSON-compatible result, and
-does not mutate the caller's object. The same snapshot and policy produce the
-same deterministic plan IDs and proposal. This is reproducibility, not durable
+does not mutate the caller's object. With no adapter, the same snapshot and policy
+produce the same deterministic plan IDs and proposal. The optional agent may
+choose a different equally ranked candidate. This is reproducibility, not durable
 idempotency: the module stores nothing between calls.
 
 See [the backend contract](contracts/backend-integration.md),
@@ -140,55 +141,142 @@ DELIVERED allocations are never scheduled again. IN_TRANSIT or CUSTODY_HOLD
 allocations block automatic replacement. Their food cannot be assumed to be back
 at the donor. The module emits no release, transfer, receipt, or recovery writes.
 
-## Optional Bedrock and Strands adapter
+## Phase 2: optional agentic inspection and selection
 
-Install optional dependencies only when you want a live model explanation:
+The deterministic planner and validation engine are unchanged. The optional
+Strands agent now inspects read-only views and selects an existing candidate.
+`propose_rescue` and both schema 1.0 JSON contracts remain backward compatible.
+Existing custom `adapter.explain(plan)` integrations still work. A new adapter
+can implement `select(context) -> {"planId": ..., "explanation": ...}` instead.
 
-```powershell
-python -m pip install "./ml/ai_rescue[bedrock]"
-python -m ml.ai_rescue plan ml/ai_rescue/fixtures/volunteer_1_cancelled.json --bedrock
+```mermaid
+flowchart LR
+    S[Trusted snapshot] --> P[Unchanged deterministic planner]
+    P --> V[Independent route validation]
+    V --> C[Bounded copied inspection views]
+    C --> A[Strands agent with Nova on Bedrock]
+    A --> T[Five read-only local tools]
+    T --> A
+    A --> G[Known ID and equal-rank checks]
+    G --> R[Independent validation again]
+    R --> O[Schema 1.0 proposal]
+    A -. any failure .-> F[Original deterministic candidate]
+    G -. rejected .-> F
+    R -. rejected .-> F
+    F --> O
 ```
 
-Alternatively install `strands-agents` and `boto3` into your chosen environment.
-The package's optional ranges are compatibility targets, not a verified lockfile.
-Pin the resolved versions after a successful live smoke test in the team's AWS
-environment. No SDKs were needed for the offline implementation or tests.
+The five tools are:
 
-Use the standard AWS credential chain and an authorized Bedrock runtime role.
-The adapter defaults to `amazon.nova-lite-v1:0` in `us-east-1`. Override with
-`--model-id`, `--region`, `BEDROCK_MODEL_ID`, or `AWS_REGION`. Verify model access
-and the appropriate inference-profile ID for your account/region. Live invocations
-may be billed. `.env.example` is documentation, not an automatically loaded file.
+| Tool | Input | Result |
+| --- | --- | --- |
+| `inspect_eligible_shelters` | None | Eligible requests, meal limits, diet and receiving windows |
+| `inspect_available_volunteers` | None | Eligible drivers, capacity, availability and commitments |
+| `list_feasible_candidates` | None | Validated candidate IDs, allocations, scores and selectable flags |
+| `get_route_evidence` | Exact `plan_id` | Validated schedule, loads, deadlines, policy allowances and travel source |
+| `get_exclusion_reasons` | None | Eligibility and rejected-route reasons |
+
+Tools return copies from a request-local context. They expose no network, database,
+file, approval, reservation, or mutation capabilities. They cannot accept new food
+facts, quantities, policy settings, or deadlines. Invalid arguments and unknown
+tools/IDs latch a failure: a later valid-looking model answer cannot recover the run.
+The agent must list candidates and inspect the selected candidate's evidence.
+
+An agent-selected candidate must tie the deterministic best on all three substantive
+objectives: allocated meals, minimum food-deadline slack, and travel seconds. ID/order
+fields are deterministic tie breakers, not additional optimization objectives.
+Lower-ranked routes can be inspected but cannot be selected. Only already returned
+candidates are eligible; the model cannot expand the planner's search. Agent views
+expose at most 20 returned candidates; the default planner returns five.
+
+The final model response may contain only `planId` and `explanation`. The service
+keeps its own allowlist, retrieves the original candidate, and validates it again.
+All returned quantities and times come from that original candidate, never the
+model. The selected candidate is placed at `plans[0]`, preserving existing callers.
+`summary`, `expiresAt`, and selection fields reflect that candidate. Any failure
+returns the original deterministic proposal with `DETERMINISTIC_FALLBACK`.
+
+Default bounds are three model calls, 12 tool executions, 800 output tokens per
+model call, 128 KiB of context, 32 KiB per tool result, and a 20-second worker response
+deadline. Short process cleanup follows a timeout. Counters are protected for
+parallel tool execution. Hooks reject excess calls and failed tools; SDK HTTP
+retries are disabled and no application retry or output-repair loop is added.
+SDK incompatibility fails closed. Model text remains untrusted display content.
+
+## Optional setup and live smoke test
+
+Offline commands above need no installation. To prepare a separate environment
+for live tool calling, run from the repository root:
+
+```powershell
+python -m venv ml/ai_rescue/.venv
+ml/ai_rescue/.venv/Scripts/python.exe -m pip install --upgrade "./ml/ai_rescue[bedrock]"
+```
+
+The optional dependency ranges are compatibility targets, not a verified lockfile.
+Pin resolved versions after a successful live smoke test. The implementation was
+checked against official SDK documentation and tested with SDK-shaped mocks;
+live AWS access was not invoked as part of Phase 2 verification.
+
+Use standard AWS credential handling (for example an existing `AWS_PROFILE` or
+runtime role). No credentials are stored in the module or passed in tool data.
+Explicit region/model arguments take priority; environment defaults are
+`BEDROCK_MODEL_ID`, `AWS_REGION`, then `AWS_DEFAULT_REGION`, with fallback values
+`amazon.nova-lite-v1:0` and `us-east-1`. Verify account access and the model or
+inference-profile ID appropriate to the chosen region. `.env.example` is not loaded.
+
+**The following command invokes potentially billable services. Run only after
+authorizing live AWS usage:**
+
+```powershell
+ml/ai_rescue/.venv/Scripts/python.exe -m ml.ai_rescue bedrock-smoke --allow-billable --region us-east-1 --model-id amazon.nova-lite-v1:0 --json
+```
+
+This uses the synthetic cancellation fixture. Exit 0 requires MODEL_ASSISTED,
+including successful candidate/evidence tool inspection; exit 3 means the agent
+failed and the deterministic fallback was returned. Without `--allow-billable`,
+the command exits 2 before constructing the adapter. A fallback is not reported
+as a successful live smoke test.
+
+After authorization, the existing commands also support `--bedrock`:
+
+```powershell
+python -m ml.ai_rescue plan ml/ai_rescue/fixtures/volunteer_1_cancelled.json --bedrock --json
+python -m ml.ai_rescue demo --bedrock --agent-timeout 30 --max-model-calls 3 --max-tool-calls 12
+```
+
+The demo makes a separate optional invocation for each of its three scenarios.
+Without `--bedrock`, those commands remain fully offline. Hard configuration bounds
+are eight model calls, 30 tool executions, and a 60-second response deadline.
 
 ```python
 from ml.ai_rescue import propose_rescue
 from ml.ai_rescue.adapters.bedrock import BedrockStrandsAdapter
+from ml.ai_rescue.adapters.read_only_tools import AgentLimits
 
 if __name__ == "__main__":
-    # snapshot is an already loaded, authoritative dict
-    result = propose_rescue(snapshot, adapter=BedrockStrandsAdapter())
+    # snapshot is a loaded, authoritative dict; this is a live opt-in call.
+    adapter = BedrockStrandsAdapter(
+        region="us-east-1", model_id="amazon.nova-lite-v1:0",
+        timeout_seconds=20, limits=AgentLimits(max_model_calls=3, max_tool_calls=12),
+    )
+    result = propose_rescue(snapshot, adapter=adapter)
 ```
 
-The adapter receives a copy of the already selected plan, exposes no tools, and
-asks Strands/Nova only for a JSON explanation tied to that plan ID. It cannot
-select a different route or change quantities. Model text is untrusted display
-content; never parse it as instructions, authorization, or a source of facts.
+AWS/Strands imports occur only in the opt-in worker. Missing packages/credentials,
+model errors, bad tool calls, invalid selections and timeouts all preserve the
+deterministic fallback. If a host restricts child processes, omit the adapter or
+provide a separately bounded implementation. Windows executable callers require
+the `if __name__ == "__main__"` guard; the CLI already has it. The legacy
+`BedrockStrandsAdapter.explain(plan)` remains an explanation-only interface.
 
-AWS/Strands imports occur only inside the opt-in child process. The adapter uses
-short SDK timeouts and an overall 20-second response deadline, then terminates
-the child if necessary. Missing packages, missing credentials, process restrictions,
-model failures, or invalid responses yield DETERMINISTIC_FALLBACK with the same
-validated plan. There is one application-level invocation and no application
-retry. SDK/agent-internal behavior depends on the installed version; the process
-deadline bounds the attempt. Native adapter process management and model parsing
-are tested with fakes; live AWS access is not part of the offline test suite.
+API choices were verified against official documentation:
 
-If a future host restricts child processes, use the deterministic function or
-supply a separately bounded adapter. Executable callers using Windows spawn need
-the `if __name__ == "__main__"` guard. The provided CLI already has it.
-
-References used for adapter configuration:
-[Strands Bedrock provider](https://strandsagents.com/latest/documentation/docs/user-guide/concepts/model-providers/amazon-bedrock/).
+- [Strands custom tools](https://strandsagents.com/latest/documentation/docs/user-guide/concepts/tools/custom-tools/): typed function tools.
+- [Strands hooks](https://strandsagents.com/latest/documentation/docs/user-guide/concepts/agents/hooks/): registration, model/tool events and cancellation.
+- [Strands Bedrock provider](https://strandsagents.com/latest/documentation/docs/user-guide/concepts/model-providers/amazon-bedrock/): model/region and Botocore configuration.
+- [Bedrock Converse](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html): model IDs and tool configuration.
+- [Boto3 credentials](https://docs.aws.amazon.com/boto3/latest/guide/credentials.html): standard credential resolution.
 
 ## Tests and current scope
 
@@ -197,6 +285,17 @@ demo, cancellation and replay cases, 20 injected model failures, 150 seeded
 invariant scenarios, contract validation, and subprocess CLI checks with site
 packages disabled. Core tests remove AWS environment variables and block socket
 connections. No live AWS test is part of the default run.
+
+`tests/test_rescue.py` preserves all original 80 tests. Phase 2 adds
+`tests/test_agentic.py` for mocked tool loops, equal-rank selection, immutable
+views, invalid and hostile tool inputs, strict output validation, call/size
+budgets, timeout fallback, schema compatibility and smoke-command opt-in behavior.
+Run both normal and isolated suites from the repository root:
+
+```powershell
+python -B -m unittest discover -s ml/ai_rescue/tests -v
+python -B -S -m unittest discover -s ml/ai_rescue/tests -v
+```
 
 Scope is one batch, one pickup, and one volunteer per candidate plan, with up to
 eight requests and 20 volunteers. Multiple returned plans are alternatives, not
