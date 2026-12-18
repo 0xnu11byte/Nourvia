@@ -69,32 +69,25 @@ async function main() {
         };
         if (req.method() === "OPTIONS")
           return r.fulfill({ headers, status: 204 });
-        if (url.hostname.startsWith("cognito-idp.")) {
-          const action = req.headers()["x-amz-target"]?.split(".").pop();
+        if (url.origin === api && url.pathname === "/auth/login") {
+          assert.equal(req.method(), "POST");
+          assert.equal(req.headers().authorization, undefined);
+          assert.deepEqual(req.postDataJSON(), {
+            username: "fixture",
+            password: "fixture",
+          });
           return r.fulfill({
             headers,
-            json:
-              action === "InitiateAuth"
-                ? {
-                    ChallengeName: "PASSWORD_VERIFIER",
-                    ChallengeParameters: {
-                      USER_ID_FOR_SRP: "fixture",
-                      USERNAME: "fixture",
-                      SRP_B: "123456789abcdef",
-                      SALT: "1234",
-                      SECRET_BLOCK: "YWJj",
-                    },
-                    Session: "fixture",
-                  }
-                : {
-                    AuthenticationResult: {
-                      AccessToken: access,
-                      IdToken: token("id", role),
-                      RefreshToken: "fixture",
-                      TokenType: "Bearer",
-                      ExpiresIn: 3600,
-                    },
-                  },
+            json: {
+              accessToken: access,
+              idToken: token("id", role),
+              refreshToken: "fixture",
+              tokenType: "Bearer",
+              expiresIn: 3600,
+              role,
+              organization: "fixture-org",
+              zone: "Gwalior",
+            },
           });
         }
         if (url.origin !== api) return r.abort();
@@ -161,8 +154,10 @@ async function main() {
         });
       });
       await page.goto(base + "signin/");
-      await page.getByLabel("Username").fill("fixture");
-      await page.getByLabel("Password").fill("fixture");
+      await page
+        .getByLabel("Username or email", { exact: true })
+        .fill("fixture");
+      await page.getByLabel("Password", { exact: true }).fill("fixture");
       await page.getByRole("button", { name: "Sign in" }).click();
       try {
         await page.waitForURL(base + role + "/");

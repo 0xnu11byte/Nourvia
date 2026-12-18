@@ -235,7 +235,7 @@ export default function Story() {
             <a href="#impact">Impact</a>
             <a href="#partners">Partners</a>
           </nav>
-          <Link prefetch={false} className="sign" href="/signin/">
+          <Link prefetch={false} className="sign" href="/partner-access/">
             Sign in <ArrowUpRight size={17} />
           </Link>
           <button
