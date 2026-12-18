@@ -1,0 +1,7 @@
+# Data quality and schema
+
+Canonical CSV fields: kitchen (pseudonym), date ISO, slot breakfast/lunch/dinner, registered integer >0, menu ("special"/"regular"), weather ("rain"/"clear"/empty), event (known pre-service string), prepared/served/unmet/leftover integer portions, stockout/censored Booleans, actual_demand nullable, source. Simulation seed recorded. All counts in portions; no kg conversion. No private identities.
+
+Target = served + reliably measured unmet; censor unresolved stockouts and exclude those rows, not replace with zero. Generated 17,520, valid labels 16,236, censored 1,284, weather missing 1,764, stockouts 7,985. Validation rejects duplicate kitchen/date/slot, invalid slots/dates, negative counts, inconsistent prepared/served/leftover and target arithmetic. Censored rows never enter rolling features. Live API requires unmet explicitly but cannot independently verify completeness; future export conservatively censors exhausted preparation with zero unmet unless operator attests measurement. Post-service outcomes never enter current model input.
+
+Feature order in JSON: registrations, breakfast, lunch, weekend, sin/cos month, explicit special menu, rain, missing weather, event, prior capped attendance median, last comparable demand, comparable count max 28. Historical features split by kitchen/slot, prior dates only. Unknown menu ordinary, unknown nonempty weather treated as non-rain; no causal interpretation. Reports include validation JSON and actual synthetic plot.

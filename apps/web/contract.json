@@ -90,6 +90,39 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 2000
+        },
+        "forecastId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "forecastAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "historyCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "estimateSource": {
+          "type": "string",
+          "enum": [
+            "recorded_history",
+            "synthetic_ml_demo"
+          ]
+        },
+        "uncertaintyMethod": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "explanationFactors": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
         }
       },
       "required": [
@@ -1497,7 +1530,7 @@
       "params": [
         [
           "Idempotency-Key",
-          "header \u00b7 required"
+          "header · required"
         ]
       ]
     },
@@ -1513,11 +1546,11 @@
       "params": [
         [
           "zone",
-          "query \u00b7 optional"
+          "query · optional"
         ],
         [
           "cursor",
-          "query \u00b7 optional"
+          "query · optional"
         ]
       ]
     },
@@ -1534,7 +1567,7 @@
       "params": [
         [
           "Idempotency-Key",
-          "header \u00b7 required"
+          "header · required"
         ]
       ]
     },
@@ -1552,11 +1585,11 @@
       "params": [
         [
           "zone",
-          "query \u00b7 optional"
+          "query · optional"
         ],
         [
           "cursor",
-          "query \u00b7 optional"
+          "query · optional"
         ]
       ]
     },
@@ -1574,7 +1607,7 @@
       "params": [
         [
           "Idempotency-Key",
-          "header \u00b7 required"
+          "header · required"
         ]
       ]
     },
@@ -1592,15 +1625,15 @@
       "params": [
         [
           "id",
-          "path \u00b7 required"
+          "path · required"
         ],
         [
           "zone",
-          "query \u00b7 optional"
+          "query · optional"
         ],
         [
           "cursor",
-          "query \u00b7 optional"
+          "query · optional"
         ]
       ]
     },
@@ -1617,11 +1650,11 @@
       "params": [
         [
           "id",
-          "path \u00b7 required"
+          "path · required"
         ],
         [
           "Idempotency-Key",
-          "header \u00b7 required"
+          "header · required"
         ]
       ]
     },
@@ -1639,7 +1672,7 @@
       "params": [
         [
           "id",
-          "path \u00b7 required"
+          "path · required"
         ]
       ]
     },
@@ -1656,7 +1689,7 @@
       "params": [
         [
           "id",
-          "path \u00b7 required"
+          "path · required"
         ]
       ]
     },
@@ -1674,7 +1707,7 @@
       "params": [
         [
           "Idempotency-Key",
-          "header \u00b7 required"
+          "header · required"
         ]
       ]
     },
@@ -1692,7 +1725,7 @@
       "params": [
         [
           "id",
-          "path \u00b7 required"
+          "path · required"
         ]
       ]
     },
@@ -1710,11 +1743,11 @@
       "params": [
         [
           "id",
-          "path \u00b7 required"
+          "path · required"
         ],
         [
           "Idempotency-Key",
-          "header \u00b7 required"
+          "header · required"
         ]
       ]
     },
@@ -1732,7 +1765,7 @@
       "params": [
         [
           "id",
-          "path \u00b7 required"
+          "path · required"
         ]
       ]
     },
@@ -1749,7 +1782,7 @@
       "params": [
         [
           "Idempotency-Key",
-          "header \u00b7 required"
+          "header · required"
         ]
       ]
     },
@@ -1766,11 +1799,11 @@
       "params": [
         [
           "id",
-          "path \u00b7 required"
+          "path · required"
         ],
         [
           "Idempotency-Key",
-          "header \u00b7 required"
+          "header · required"
         ]
       ]
     },
@@ -1787,7 +1820,7 @@
       "params": [
         [
           "Idempotency-Key",
-          "header \u00b7 required"
+          "header · required"
         ]
       ]
     },
@@ -1804,7 +1837,7 @@
       "params": [
         [
           "Idempotency-Key",
-          "header \u00b7 required"
+          "header · required"
         ]
       ]
     },
@@ -1822,15 +1855,15 @@
       "params": [
         [
           "id",
-          "path \u00b7 required"
+          "path · required"
         ],
         [
           "action",
-          "path \u00b7 required \u00b7 accept, decline, cancel, pickup, delay"
+          "path · required · accept, decline, cancel, pickup, delay"
         ],
         [
           "Idempotency-Key",
-          "header \u00b7 required"
+          "header · required"
         ]
       ]
     },
@@ -1847,7 +1880,7 @@
       "params": [
         [
           "Idempotency-Key",
-          "header \u00b7 required"
+          "header · required"
         ]
       ]
     },
@@ -1864,7 +1897,7 @@
       "params": [
         [
           "Idempotency-Key",
-          "header \u00b7 required"
+          "header · required"
         ]
       ]
     },
@@ -1881,7 +1914,7 @@
       "params": [
         [
           "Idempotency-Key",
-          "header \u00b7 required"
+          "header · required"
         ]
       ]
     },
@@ -1899,15 +1932,15 @@
       "params": [
         [
           "id",
-          "path \u00b7 required"
+          "path · required"
         ],
         [
           "action",
-          "path \u00b7 required \u00b7 accept, decline, collect, process"
+          "path · required · accept, decline, collect, process"
         ],
         [
           "Idempotency-Key",
-          "header \u00b7 required"
+          "header · required"
         ]
       ]
     },
@@ -1928,11 +1961,11 @@
       "params": [
         [
           "zone",
-          "query \u00b7 optional"
+          "query · optional"
         ],
         [
           "cursor",
-          "query \u00b7 optional"
+          "query · optional"
         ]
       ]
     },

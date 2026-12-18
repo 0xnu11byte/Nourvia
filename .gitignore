@@ -20,3 +20,9 @@ backend/nourvia-prod-lambda.zip
 *.key
 .DS_Store
 Thumbs.db
+
+# Private local ML training and Python caches
+__pycache__/
+.training/
+.venv/
+.pytest_cache/

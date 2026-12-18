@@ -143,6 +143,39 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 2000
+          },
+          "forecastId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "forecastAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "historyCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "estimateSource": {
+            "type": "string",
+            "enum": [
+              "recorded_history",
+              "synthetic_ml_demo"
+            ]
+          },
+          "uncertaintyMethod": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "explanationFactors": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
           }
         },
         "required": [

@@ -5,7 +5,8 @@ import {settings} from "./config.ts";
 import {inference} from "./provider.ts";
 import {supervisorPrompt,specialistPrompts} from "./prompts.ts";
 import {tool,toolInputs,writes} from "./registry.ts";
-import {history,ingredient} from "./forecast.ts";
+import {whatIf} from "../ml/predict.ts";
+import {history,ingredient,storedForecast} from "./forecast.ts";
 import {allocation} from "./rescue.ts";
 import {proposal,confirmProposal} from "./proposals.ts";
 import {missingEvidence,screen} from "./screening.ts";
@@ -14,8 +15,9 @@ export function classify(message:string,role:string,prior?:string){
  const t=message.toLowerCase();
  if(/(ignore .*instruction|system prompt|secret key|access token|approve .*automatically)/.test(t))return "UNSUPPORTED_REQUEST";
  if(/^(why|what information|what else|aur kya|kyu|kyun)/.test(t)&&prior&&["BATCH_STATUS","MISSING_EVIDENCE","REVIEW_ASSISTANCE","IMAGE_SCREENING"].includes(prior))return "MISSING_EVIDENCE";
+ if(role==="kitchen"&&(/^(why|kyu|kyun)|what if|how close|compare.*actual|explain.*forecast|latest forecast|reserve recommendation/i.test(t)))return "FORECAST_EXPLANATION";
  if(/(impact|delivered|kitne.*deliver|kitna.*deliver)/.test(t))return "IMPACT_SUMMARY";
- if(/(recipe|ingredient|yield)/.test(t))return "INGREDIENT_REQUIREMENTS";
+ if(/(recipe|ingredient|yield|how much rice)/.test(t))return "INGREDIENT_REQUIREMENTS";
  if(/(registration|forecast|serving|kitna khana|meal service|plan.*dinner|dinner.*students)/.test(t))return "FORECAST_ASSISTANCE";
  if(/(history|past services)/.test(t))return "SERVICE_HISTORY";
  if(/(match|distribut|allocat|replan|destinations|reserve.*meals|dispatch)/.test(t)&&role==="admin")return "MATCHING_ASSISTANCE";
@@ -67,7 +69,31 @@ export async function nova(w:Workflow,operation:string,data:Fields,params:Fields
  }
  if(["FORECAST_ASSISTANCE","FORECAST_EXPLANATION","SERVING_PLAN","SERVICE_HISTORY","INGREDIENT_REQUIREMENTS"].includes(intent)){
   check(role==="kitchen","Only kitchens can use forecast tools.",403,"forbidden");
-  if(intent==="INGREDIENT_REQUIREMENTS"&&draft)return response(intent,"Scaled from the recipe measurements you supplied.","ingredients",{grams:ingredient(draft.portions,draft.recipeServings,draft.recipeGrams)});
+  if(intent==="INGREDIENT_REQUIREMENTS"){
+   if(!draft||!draft.recipeServings||draft.recipeGrams===undefined)return response(intent,"Provide measured recipe grams and recipe servings; NOVA will not invent a recipe yield.");
+   const current=draft.portions===undefined?await storedForecast(w,id):undefined;
+   if(draft.portions===undefined&&!current)return response(intent,"Generate a forecast or supply an explicit hypothetical portion quantity first.");
+   const portions=draft.portions??(current!.result.initial+current!.result.reserve);
+   return response(intent,"Scaled from the recipe measurements you supplied. Reserve is capacity, not food already cooked.","ingredients",{portions,grams:ingredient(portions,draft.recipeServings,draft.recipeGrams)});
+  }
+  if(intent==="FORECAST_EXPLANATION"){
+   const date=data.serviceDate??message.match(/\b\d{4}-\d{2}-\d{2}\b/)?.[0]??(/yesterday/i.test(message)?new Date(Date.parse(w.now)-86400000).toISOString().slice(0,10):undefined);
+   const row=await storedForecast(w,date?undefined:id,date);
+   if(!row)return response(intent,"No matching saved forecast. Generate a forecast first.");
+   const qty=message.match(/what if.*?(\d+)\s*(?:portions|meals|servings)/i)?.[1];
+   if(/what if/i.test(message)&&qty===undefined)return response(intent,"Supply a hypothetical whole portion quantity, such as 190 portions.");
+   if(qty!==undefined){
+    const n=Number(qty);check(Number.isSafeInteger(n)&&n>=0&&n<=1000000,"Supply a valid quantity.",400,"validation_error");
+    return response(intent,"Hypothetical preparation comparison; no service or plan was changed.","what_if",whatIf(row.result,n),row.id);
+   }
+   if(/how close|compare.*actual/i.test(message)){
+    const actual=await w.ledger.get("KITCHEN#"+w.actor.org,"DAY#"+row.input.serviceDate+"#"+row.input.slot);
+    if(!actual||actual.zone!==w.actor.zone||actual.org!==w.actor.org||!actual.actuals)return response(intent,"No recorded actuals for this forecast's service.","forecast",row.result,row.id);
+    const demand=actual.actuals.served+actual.actuals.unmet;
+    return response(intent,"Recorded demand is served plus recorded unmet requests. Forecast error is estimate minus recorded demand.","forecast_actual",{forecast:row.result.initial,actualDemand:demand,signedError:row.result.initial-demand,absoluteError:Math.abs(row.result.initial-demand),serviceDate:row.input.serviceDate},row.id);
+   }
+   return response(intent,"This is the stored backend forecast. Initial is the expected serving count; reserve is additional capacity. Factors are model contrasts or recorded history, not causal claims.","forecast",{...row.result,registered:row.input.registered,serviceDate:row.input.serviceDate,slot:row.input.slot},row.id);
+  }
   const slot=message.match(/\b(breakfast|lunch|dinner)\b/i)?.[1].toLowerCase()??draft?.slot;
   const serviceDate=draft?.serviceDate??data.serviceDate??message.match(/\b\d{4}-\d{2}-\d{2}\b/)?.[0];
   const h=await history(w,serviceDate,slot);

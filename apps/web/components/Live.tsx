@@ -440,6 +440,10 @@ function Kitchen({ c, run, data: { services } }: Props) {
             <p>
               {result.modelVersion} · {result.reason}
             </p>
+            {result.estimateSource && <p><strong>{result.estimateSource==="synthetic_ml_demo"?"Synthetic ML demonstration — not real kitchen validation":"Recorded history estimate"}</strong> · {result.historyCount} comparable services</p>}
+            {result.uncertaintyMethod && <p>{result.uncertaintyMethod}. Reserve is additional preparation capacity.</p>}
+            {result.explanationFactors?.map(factor=><p key={factor}>{factor}</p>)}
+            {result.forecastId && <Button type="button" variant="outline" onClick={()=>window.dispatchEvent(new CustomEvent("nourvia:forecast-explain",{detail:result.forecastId}))}>Explain this forecast with NOVA</Button>}
           </>
         )}
         <h3>Actuals</h3>

@@ -4,6 +4,8 @@ import {randomUUID} from "node:crypto";
 import {prepare} from "../test/support.ts";
 process.env.NOURVIA_AI_ENABLED="true";
 process.env.NOURVIA_AI_MODE="mock";
+process.env.NOURVIA_ML_DEMO="true";
+process.env.NOURVIA_ML_DEMO_ORG="kitchen";
 const {run,user,call}=prepare();
 for(const role of ["admin","kitchen","donor","shelter","volunteer","recovery"])user(role,role,role);
 for(const day of ["01","02","03"])await call("POST","/services","kitchen",{input:{serviceDate:"2026-01-"+day,slot:"dinner",registered:200,menu:["rice","dal"]},actuals:{cooked:200,served:170,leftover:30,unmet:0}},201);

@@ -129,3 +129,14 @@ on the backend; live AWS has not been deployed or verified with this archive.
 - [Limitations](docs/ai/AI_LIMITATIONS.md)
 - [Future ML interface](docs/ai/ML_INTEGRATION_INTERFACE.md)
 - [Changelog](CHANGELOG.md)
+
+## Phase 4: trained predictive intelligence (synthetic demo)
+No real kitchen data has been used to train the packaged model; production forecast remains recorded-history by default. The same backend forecast tool serves Kitchen and NOVA. See [ML setup](ml/README.md), [audit](docs/PROJECT_AUDIT.md), [evaluation](docs/ML_EVALUATION.md), [deployment](docs/ML_DEPLOYMENT.md), [demo](docs/ML_DEMO_SCRIPT.md).
+
+Windows quick test from project root (Node 24, Python 3.11+):
+```powershell
+node ml/predict_demo.mjs 2026-02-01 200 clear
+powershell -ExecutionPolicy Bypass -File ml/run_tests.ps1
+powershell -ExecutionPolicy Bypass -File ml/run_browser_demo.ps1
+```
+The last command launches an isolated fictional in-memory browser/API fixture through Chrome/Edge, not an AWS account. Close browser to stop. For local CLI run ml/run_ml_demo.ps1. Train/reproduce separately: run ml/train_model.ps1; inspect ml/reports and explicitly sync via ml/sync_artifact.py. Dataset downloads via ml/download_data.ps1; see ML_DATASETS.md and manifest for limitations. Never overwrite existing production deployment with local fixture.

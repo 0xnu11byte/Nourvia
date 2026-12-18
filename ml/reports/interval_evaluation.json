@@ -1,0 +1,32 @@
+{
+  "method": "80% chronological calibration absolute residual empirical interval; not a guarantee under shift",
+  "radius": 17.0,
+  "test": {
+    "n": 2457,
+    "coverage": 0.8123728123728123,
+    "mean_width": 34.0
+  },
+  "unseen_kitchen_shift": {
+    "n": 1351,
+    "coverage": 0.767579570688379,
+    "mean_width": 34.0
+  },
+  "by_slot": {
+    "breakfast": {
+      "n": 855,
+      "coverage": 0.8011695906432749,
+      "mean_width": 34.0
+    },
+    "dinner": {
+      "n": 809,
+      "coverage": 0.8121137206427689,
+      "mean_width": 34.0
+    },
+    "lunch": {
+      "n": 793,
+      "coverage": 0.8247162673392182,
+      "mean_width": 34.0
+    }
+  },
+  "risk": "empirical residual scenario frequencies only, not calibrated real-world probabilities"
+}

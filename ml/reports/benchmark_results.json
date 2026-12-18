@@ -1,0 +1,105 @@
+{
+  "method": "Approximation: exact original code absent; start date, coefficients, rates and RNG inferred, not adjusted to reproduce reported scores",
+  "split": [
+    294,
+    63,
+    63
+  ],
+  "leaf": 1,
+  "validation": [
+    [
+      8.238095238095237,
+      1
+    ],
+    [
+      8.666666666666666,
+      3
+    ],
+    [
+      9.301587301587302,
+      6
+    ]
+  ],
+  "median": {
+    "n": 63,
+    "mae": 22.095238095238095,
+    "rmse": 28.2303450377848,
+    "wape": 13.573866406630911,
+    "bias": 0.5079365079365079,
+    "median_ae": 20.0,
+    "r2": -0.0053082854638411,
+    "shortfall": 680,
+    "excess": 712,
+    "short_days": 33,
+    "excess_days": 29,
+    "worst_shortfall": 67,
+    "total_pred": 10287,
+    "total_actual": 10255
+  },
+  "forest": {
+    "n": 63,
+    "mae": 8.11111111111111,
+    "rmse": 10.637609231341889,
+    "wape": 4.982935153583618,
+    "bias": 0.5555555555555556,
+    "median_ae": 6.0,
+    "r2": 0.8572569557227588,
+    "shortfall": 238,
+    "excess": 273,
+    "short_days": 31,
+    "excess_days": 25,
+    "worst_shortfall": 24,
+    "total_pred": 10290,
+    "total_actual": 10255
+  },
+  "reserve": {
+    "0": {
+      "n": 63,
+      "mae": 8.11111111111111,
+      "rmse": 10.637609231341889,
+      "wape": 4.982935153583618,
+      "bias": 0.5555555555555556,
+      "median_ae": 6.0,
+      "r2": 0.8572569557227588,
+      "shortfall": 238,
+      "excess": 273,
+      "short_days": 31,
+      "excess_days": 25,
+      "worst_shortfall": 24,
+      "total_pred": 10290,
+      "total_actual": 10255
+    },
+    "12": {
+      "n": 63,
+      "mae": 13.698412698412698,
+      "rmse": 16.44664292468416,
+      "wape": 8.415407118478791,
+      "bias": 12.555555555555555,
+      "median_ae": 12.0,
+      "r2": 0.6587902626555666,
+      "shortfall": 36,
+      "excess": 827,
+      "short_days": 7,
+      "excess_days": 55,
+      "worst_shortfall": 12,
+      "total_pred": 11046,
+      "total_actual": 10255
+    },
+    "18": {
+      "n": 63,
+      "mae": 18.80952380952381,
+      "rmse": 21.381270545941142,
+      "wape": 11.555338859093125,
+      "bias": 18.555555555555557,
+      "median_ae": 18.0,
+      "r2": 0.4233213047792367,
+      "shortfall": 8,
+      "excess": 1177,
+      "short_days": 2,
+      "excess_days": 60,
+      "worst_shortfall": 6,
+      "total_pred": 11424,
+      "total_actual": 10255
+    }
+  }
+}

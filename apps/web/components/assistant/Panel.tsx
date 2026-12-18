@@ -12,9 +12,10 @@ function Values({value}:{value:unknown}){
  if(typeof value==="object")return <dl>{Object.entries(value).filter(([k])=>!["photoUrl","putUrl","evidenceKey","photoObjectKey"].includes(k)).map(([k,v])=><div key={k}><dt>{k.replace(/([A-Z])/g," $1")}</dt><dd><Values value={v}/></dd></div>)}</dl>;
  return <span>{String(value)}</span>;
 }
-export default function Panel({open,close,role,agent,disabled,mode}:{open:boolean;close:()=>void;role:Role;agent:Agent;disabled?:boolean;mode:"demo"|"api"}){
- const [messages,set]=useState<{question:string;reply:Reply}[]>([]),[question,edit]=useState(""),[selectedId,select]=useState(""),[reason,why]=useState(""),[busy,wait]=useState(""),[error,fail]=useState(""),[pending,setPending]=useState<Reply["proposal"]>(),[operation,choose]=useState(""),[draft,setDraft]=useState("{}"),[params,setParams]=useState("{}");
+export default function Panel({open,close,role,agent,disabled,mode,forecastId}:{forecastId?:string;open:boolean;close:()=>void;role:Role;agent:Agent;disabled?:boolean;mode:"demo"|"api"}){
+ const [messages,set]=useState<{question:string;reply:Reply}[]>([]),[question,edit]=useState(forecastId?"Explain this forecast":""),[selectedId,select]=useState(forecastId??""),[reason,why]=useState(""),[busy,wait]=useState(""),[error,fail]=useState(""),[pending,setPending]=useState<Reply["proposal"]>(),[operation,choose]=useState(""),[draft,setDraft]=useState("{}"),[params,setParams]=useState("{}");
  const lock=useRef(false),last=useRef<HTMLDivElement>(null),input=useRef<HTMLInputElement>(null);
+ useEffect(()=>{const explain=(e:Event)=>{if(role==="kitchen"&&mode==="api"&&typeof (e as CustomEvent).detail==="string"){select((e as CustomEvent).detail);edit("Explain this forecast")}};window.addEventListener("nourvia:forecast-explain",explain);return ()=>window.removeEventListener("nourvia:forecast-explain",explain)},[role,mode]);
  useEffect(()=>{if(open)input.current?.focus({preventScroll:true})},[open]);
  useEffect(()=>{if(open)last.current?.scrollIntoView({block:"nearest"})},[messages,open]);
  async function run(label:string,q:string,fn:()=>Promise<Reply>){
