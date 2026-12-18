@@ -1,7 +1,7 @@
 /* Account portal: uses the existing Nourvia palette and licensed meal photo. */
 .auth-page {
   min-height: 100svh;
-  background: #edf3ed;
+  background: #f5f7fa;
   padding: clamp(16px, 3vw, 45px);
   display: grid;
   place-items: center;
@@ -13,15 +13,15 @@
   display: grid;
   grid-template-columns: 42% minmax(0, 1fr);
   background: #fff;
-  border: 1px solid #dce7dd;
+  border: 1px solid #dce2eb;
   border-radius: 26px;
   overflow: hidden;
-  box-shadow: 0 20px 80px #0b37251a;
+  box-shadow: 0 20px 80px #101b3020;
 }
 .auth-art {
   position: relative;
   isolation: isolate;
-  background: #082b22 url("/p1.webp") center/cover no-repeat;
+  background: #101b30 url("/p1.webp") center/cover no-repeat;
   color: #fff;
   padding: clamp(24px, 3.2vw, 52px);
   display: flex;
@@ -37,9 +37,9 @@
   z-index: -1;
   background: linear-gradient(
     168deg,
-    #031b16df 2%,
-    #103e2d70 44%,
-    #031b16ed 88%
+    #080e1ce8 2%,
+    #101b3060 44%,
+    #080e1cef 88%
   );
 }
 .auth-art .brand {
@@ -57,8 +57,8 @@
   height: 62px;
   display: grid;
   place-items: center;
-  border: 1px solid #c1fa7180;
-  background: #123e2cb3;
+  border: 1px solid #ff863d80;
+  background: #17243bd9;
   color: var(--lime);
   border-radius: 20px;
   margin-bottom: 21px;
@@ -72,7 +72,7 @@
   margin-bottom: 20px;
 }
 .auth-art p {
-  color: #e2f2e8;
+  color: #e9eef6;
   font-size: 16px;
   line-height: 1.65;
   max-width: 350px;
@@ -81,9 +81,9 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #d6f5df;
+  color: #aab8cd;
   font-size: 13px;
-  border-top: 1px solid #c4efd73d;
+  border-top: 1px solid #aab8cd3d;
   padding-top: 21px;
 }
 .auth-main {
@@ -100,7 +100,7 @@
   gap: 12px;
   font-size: 13px;
   font-weight: 650;
-  color: #4f6c5d;
+  color: #526174;
 }
 .auth-top a {
   display: inline-flex;
@@ -108,7 +108,7 @@
   gap: 7px;
 }
 .auth-top a:hover {
-  color: #104c3a;
+  color: #a53b10;
 }
 .auth-content {
   width: min(100%, 480px);
@@ -117,12 +117,12 @@
 }
 .auth-switch {
   display: flex;
-  background: #f0f5ef;
+  background: #f0f3f7;
   padding: 5px;
   border-radius: 12px;
   gap: 5px;
   margin-bottom: 27px;
-  border: 1px solid #e6ede3;
+  border: 1px solid #e2e8f0;
 }
 .auth-switch a {
   flex: 1;
@@ -132,13 +132,13 @@
   border-radius: 8px;
   font-weight: 650;
   font-size: 14px;
-  color: #52705e;
+  color: #526174;
   text-align: center;
 }
 .auth-switch a[aria-current="page"] {
   background: white;
-  color: #103c2b;
-  box-shadow: 0 3px 12px #173e2710;
+  color: #142033;
+  box-shadow: 0 3px 12px #14203310;
 }
 .auth-content h1 {
   font-family: var(--title);
@@ -147,19 +147,19 @@
   letter-spacing: -0.045em;
   font-weight: 750;
   margin: 4px 0 10px;
-  color: #0c3525;
+  color: #142033;
 }
 .auth-hint {
-  color: #536d60;
+  color: #526174;
   font-size: 15px;
   margin: 0 0 26px;
   line-height: 1.6;
 }
 .auth-preview {
   font-size: 12px;
-  background: #eef6e5;
-  border: 1px solid #cbe2b1;
-  color: #355b24;
+  background: #fff3df;
+  border: 1px solid #ebc88f;
+  color: #70450e;
   border-radius: 9px;
   padding: 10px 13px;
   margin-bottom: 16px;
@@ -173,14 +173,14 @@
 .auth-label {
   display: block;
   text-transform: none;
-  color: #19352a;
+  color: #142033;
   font-size: 14px;
   font-weight: 650;
   margin: 15px 0 5px;
 }
 .auth-form input:not([type="radio"]) {
-  background: #fbfdfb;
-  border: 1px solid #cedbd1;
+  background: #fafbfc;
+  border: 1px solid #cbd5e1;
   border-radius: 10px;
   padding: 13px 14px;
   font-size: 16px;
@@ -188,7 +188,7 @@
   margin: 6px 0 0;
 }
 .auth-form input:focus-visible {
-  outline: 2px solid #2c8a5e;
+  outline: 2px solid #b34a19;
   outline-offset: 1px;
 }
 .auth-password {
@@ -206,16 +206,16 @@
   width: 45px;
   display: grid;
   place-items: center;
-  color: #587267;
+  color: #526174;
   border-radius: 10px;
 }
 .auth-password button:hover {
-  background: #e7efe7;
+  background: #e9edf3;
 }
 .auth-roles legend {
   font-weight: 650;
   font-size: 14px;
-  color: #19352a;
+  color: #142033;
   margin: 17px 0 8px;
 }
 .auth-roles > div {
@@ -228,24 +228,24 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  border: 1px solid #dce6dd;
+  border: 1px solid #dce2eb;
   border-radius: 10px;
   padding: 11px 10px;
   margin: 0;
   min-width: 0;
-  color: #456653;
+  color: #526174;
   cursor: pointer;
   text-transform: none;
   font-size: 12px;
   font-weight: 650;
 }
 .auth-roles label.selected {
-  border-color: #2e805c;
-  background: #e8f5e7;
-  color: #155238;
+  border-color: #b34a19;
+  background: #fff0e5;
+  color: #86340f;
 }
 .auth-roles label:focus-within {
-  outline: 2px solid #2c8a5e;
+  outline: 2px solid #b34a19;
   outline-offset: 1px;
 }
 .auth-roles label input[type="radio"] {
@@ -261,7 +261,7 @@
   display: block;
   margin: 8px 0;
   font-size: 12px;
-  color: #597366;
+  color: #526174;
   line-height: 1.55;
 }
 .auth-submit {
@@ -272,16 +272,16 @@
   gap: 10px;
   width: 100%;
   min-height: 52px;
-  background: #104c3a;
+  background: #a53b10;
   border-radius: 11px;
-  border: 1px solid #104c3a;
+  border: 1px solid #a53b10;
   color: white;
   font-size: 15px;
   font-weight: 750;
   padding: 14px 18px;
 }
 .auth-submit:hover:not(:disabled) {
-  background: #1b664a;
+  background: #ff9b54;
   transform: translateY(-1px);
 }
 .auth-submit:disabled {
@@ -302,7 +302,7 @@
   align-items: flex-start;
   gap: 7px;
   margin-top: 23px;
-  color: #627d6d;
+  color: #526174;
   font-size: 12px;
   line-height: 1.6;
 }
@@ -315,15 +315,15 @@
   place-items: center;
   width: 52px;
   height: 52px;
-  color: #146a48;
-  background: #e6f3e3;
-  border: 1px solid #d1e7d0;
+  color: #10647a;
+  background: #e5f8fc;
+  border: 1px solid #b9e9f5;
   border-radius: 15px;
   margin-bottom: 22px;
 }
 .auth-recipient {
   font-weight: 700;
-  color: #164d36;
+  color: #142033;
   overflow-wrap: anywhere;
   margin-bottom: 12px;
 }
@@ -334,7 +334,7 @@
 }
 .auth-back {
   font-weight: 650;
-  color: #155238;
+  color: #86340f;
   margin-top: 18px;
   padding: 9px 0;
   display: block;
@@ -449,4 +449,16 @@
   .auth-wrap {
     min-height: min(760px, calc(100svh - 2 * clamp(16px, 3vw, 45px)));
   }
+}
+
+.auth-submit {
+  background: var(--brand);
+  color: var(--ink);
+  border-color: var(--brand);
+}
+.auth-submit:hover:not(:disabled) {
+  background: var(--brand-hover);
+}
+.auth-step-icon {
+  color: var(--intelligence-ink);
 }

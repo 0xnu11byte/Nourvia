@@ -111,12 +111,12 @@ function City({ track, ready, lost }: Props) {
     city.paths.forEach(({ line }, i) => {
       line.material.color.set(
         step === 5 && pct < 0.5
-          ? "#f4a340"
+          ? "#FFBD59"
           : i < 2
-            ? "#c1fa71"
+            ? "#45D9F5"
             : i === 4
-              ? "#418976"
-              : "#96e8cb",
+              ? "#FFBD59"
+              : "#86DFF4",
       );
       const progress =
         i < 2 && [0, 4, 5, 6].includes(step)
@@ -144,6 +144,13 @@ function City({ track, ready, lost }: Props) {
     path.getTangent(move, rig.direction);
     city.van.rotation.y = -Math.atan2(rig.direction.z, rig.direction.x);
     city.chart.scale.y = track.demand / 172;
+    // Follow the already scheduled chapter animation; no additional idle render loop.
+    city.steam.visible = detail === 0 || detail === -1;
+    city.steam.children.forEach((puff, i) => {
+      const phase = (pct * 0.7 + i * 0.21) % 1;
+      puff.position.y = 0.71 + phase * 0.23;
+      puff.scale.setScalar(0.13 + phase * 0.08);
+    });
     track.labels.forEach((el, i) => {
       if (!el) return;
       const [x, z] = sites[i];
@@ -172,12 +179,12 @@ function City({ track, ready, lost }: Props) {
         near={0.1}
         far={90}
       />
-      <hemisphereLight intensity={1.65} color="#e5ffff" groundColor="#84ab93" />
+      <hemisphereLight intensity={1.65} color="#EEF4FF" groundColor="#74839C" />
       <directionalLight
         castShadow
         position={[-4, 9, 4]}
         intensity={2.32}
-        color="#fff0cc"
+        color="#FFE3BC"
         shadow-mapSize={[1024, 1024]}
         shadow-camera-left={-7}
         shadow-camera-right={7}
@@ -185,7 +192,7 @@ function City({ track, ready, lost }: Props) {
         shadow-camera-top={7}
         shadow-bias={-0.0005}
       />
-      <directionalLight position={[4, 3, -6]} color="#a3ffdb" intensity={1.5} />
+      <directionalLight position={[4, 3, -6]} color="#B5E7FF" intensity={1.5} />
       <primitive object={city.root} />
     </>
   );

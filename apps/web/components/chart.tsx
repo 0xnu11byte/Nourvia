@@ -44,20 +44,20 @@ export default function Chart({
             data={data}
             margin={{ top: 16, right: 20, left: -14, bottom: 8 }}
           >
-            <CartesianGrid vertical={false} stroke="#dbe8df" />
+            <CartesianGrid vertical={false} stroke="#dce2eb" />
             <XAxis dataKey="registrations" />
             <YAxis />
             <Tooltip />
             <Area
               dataKey="range"
-              fill="#a9edab"
+              fill="#a6e7f2"
               stroke="none"
               fillOpacity={0.66}
               isAnimationActive={!reduced}
             />
             <Area
               dataKey="estimate"
-              stroke="#126443"
+              stroke="#176b82"
               fill="none"
               strokeWidth={3}
               dot
@@ -65,7 +65,7 @@ export default function Chart({
             />
             <ReferenceLine
               x={view.registered}
-              stroke="#126443"
+              stroke="#176b82"
               strokeDasharray="4 5"
             />
             <ReferenceLine

@@ -430,8 +430,8 @@ function Kitchen({ c, run, data: { services } }: Props) {
                 <Tooltip />
                 <Area
                   dataKey="meals"
-                  stroke="#126443"
-                  fill="#a9edab"
+                  stroke="#176b82"
+                  fill="#a6e7f2"
                   isAnimationActive={!reduce}
                 />
                 <ReferenceLine y={result.initial} stroke="#ab6012" />

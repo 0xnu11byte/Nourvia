@@ -12,7 +12,7 @@ import { seed } from "@/lib/fixtures";
 import { api, Command } from "@/lib/api";
 import type { Role, State } from "@/lib/types";
 import {
-  Sprout,
+  PackageCheck,
   X,
   ChefHat,
   HandHeart,
@@ -136,7 +136,7 @@ export function Badge({ children }: { children: ReactNode }) {
 export function Empty({ children }: { children: ReactNode }) {
   return (
     <div className="empty">
-      <Sprout size={32} />
+      <PackageCheck size={32} />
       {children}
     </div>
   );
