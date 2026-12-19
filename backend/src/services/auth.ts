@@ -66,6 +66,8 @@ export async function confirmRegistration(ledger: Ledger, auth: AuthProvider, id
   const pending = await ledger.get(registrationKey(id));
   check(pending && (pending.completed || pending.purgeAt > Date.now() / 1000),
     "This registration is unavailable or has expired.", 404, "not_found");
+  // Reject a bad role before any organization, membership or email records are written.
+  check(partnerRoles.includes(pending.role), "This registration has an invalid partner role.", 403, "forbidden");
 
   if (!pending.completed) {
     await auth.confirm(pending.username, code);
@@ -100,7 +102,6 @@ export async function confirmRegistration(ledger: Ledger, auth: AuthProvider, id
     if (!retry.accessToken) return retry;
   }
 
-  check(partnerRoles.includes(pending.role), "This registration has an invalid partner role.", 403, "forbidden");
   await auth.assignGroup(pending.username, pending.role);
   // Issue fresh tokens so the Cognito group is present on the first authenticated request.
   return sessionWithMembership(ledger, auth, await auth.login(pending.username, password));
