@@ -1,3 +1,4 @@
+param([switch]$Bedrock)
 $ErrorActionPreference="Stop"
 Set-Location (Join-Path $PSScriptRoot "..")
 $root = Get-Location
@@ -15,6 +16,11 @@ try {
  $env:BASE="http://127.0.0.1:4173/"
  $env:ML_INTERACTIVE="1"
  Set-Location apps/web
- node tests/ml-browser.mjs
+ if ($server.HasExited) {throw "Local web server failed. Check port 4173."}
+ if ($Bedrock) {
+   node --experimental-strip-types tests/ml-browser.mjs --bedrock
+ } else {
+   node --experimental-strip-types tests/ml-browser.mjs
+ }
  if ($LASTEXITCODE -ne 0) {exit $LASTEXITCODE}
 } finally { Stop-Process -Id $server.Id -ErrorAction SilentlyContinue }

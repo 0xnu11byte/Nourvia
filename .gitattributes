@@ -1,2 +1,6 @@
 # Preserve publisher-provided bytes and recorded SHA256.
 ml/data/raw/Daily_Demand_Forecasting_Orders.csv -text -diff
+
+# Preserve trained ML artifact checksums across operating systems.
+backend/src/ml/model.json -text
+ml/artifacts/model.json -text

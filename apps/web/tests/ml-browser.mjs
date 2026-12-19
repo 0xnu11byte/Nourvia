@@ -5,6 +5,13 @@ import assert from "node:assert/strict";
 import {randomUUID} from "node:crypto";
 import {prepare} from "../../../backend/test/support.ts";
 const base=process.env.BASE||"http://127.0.0.1:4173/";
+const live = process.argv.includes("--bedrock");
+if (live) {
+  assert.equal(base, "http://127.0.0.1:4173/", "Use the local browser demo server.");
+  assert.equal(process.env.ML_INTERACTIVE, "1", "Bedrock is for the interactive demo only.");
+  assert.ok(process.env.AWS_PROFILE?.trim(), "Please set AWS_PROFILE to an authorized test profile.");
+  process.env.NOURVIA_AI_MAX_RETRIES = "0";
+}
 const api="https://nourvia-ml-demo.invalid";
 process.env.NOURVIA_ML_DEMO="true";process.env.NOURVIA_ML_DEMO_ORG="ml-demo";
 process.env.NOURVIA_AI_ENABLED="true";process.env.NOURVIA_AI_MODE="mock";
@@ -13,7 +20,7 @@ for (let i=1;i<=5;i++)await fixture.call("POST","/services","fixture",{input:{se
 const token="e30."+Buffer.from(JSON.stringify({sub:"fixture",token_use:"access","cognito:groups":["kitchen"],exp:Math.floor(Date.now()/1000)+3600})).toString("base64url")+".fixture";
 const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,headless:process.env.ML_INTERACTIVE!=="1",args:["--no-sandbox","--enable-unsafe-swiftshader"]});
 try{
- const page=await browser.newPage({viewport:{width:1366,height:768},serviceWorkers:"block",reducedMotion:"reduce"});
+ const page=await browser.newPage({viewport:process.env.ML_INTERACTIVE==="1" ? null : {width:1366,height:768},serviceWorkers:"block",reducedMotion:"reduce"});
  const errors         =[];page.on("pageerror",e=>errors.push(e.message));
  let result                                 ;
  await page.route("**/*",async r=>{
@@ -50,11 +57,37 @@ try{
  await page.getByRole("button",{name:"Send question"}).click();
  await page.getByText("Hypothetical preparation comparison",{exact:false}).waitFor();
  if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+"/ml-nova.png"});
+ if(process.env.ML_INTERACTIVE!=="1"){
+  const ask=async message=>{
+   await page.getByRole("textbox",{name:"Ask NOVA"}).fill(message);
+   const [reply]=await Promise.all([
+    page.waitForResponse(r=>new URL(r.url()).pathname==="/ai/chat"&&r.request().method()==="POST"),
+    page.getByRole("button",{name:"Send question"}).click()
+   ]);
+   assert.equal(reply.status(),200);
+   return reply.request().postDataJSON();
+  };
+  assert.equal((await ask("Show my latest donation")).selectedId,undefined);
+  await page.getByText("No donation batches are visible",{exact:false}).waitFor();
+  assert.equal((await ask("What if I prepare 220 portions?")).selectedId,result.forecastId);
+  console.log("Forecast context stays separate from batch queries.");
+ }
  await page.getByRole("button",{name:"Minimize NOVA"}).click();
  await page.getByLabel("Weather",{exact:true}).fill("rain");
- await page.getByRole("button",{name:"Generate forecast"}).click();
- await page.waitForTimeout(500);console.log("Rain inference",result);
+ await Promise.all([
+   page.waitForResponse(r=>new URL(r.url()).pathname==="/forecasts" && r.request().method()==="POST" && r.status()===201),
+   page.getByRole("button",{name:"Generate forecast"}).click()
+ ]);
+ assert.equal(result?.initial,150);
+ assert.equal(result?.estimateSource,"synthetic_ml_demo");
+ console.log("Rain inference",result);
  assert.deepEqual(errors,[]);
  console.log("Browser: actual backend inference, NOVA stored forecast explanation and what-if passed");
+ if (live) {
+   // Keep automated assertions offline. Only manual questions can invoke Bedrock.
+   process.env.NOURVIA_AI_MODE="bedrock";
+   console.warn("LIVE Bedrock enabled for manual NOVA questions. Charges may apply. Fictional data only.");
+   console.log("Open NOVA and send: Help me plan dinner for 200 registrations. Watch for nova_inference / parsed.");
+ }
  if(process.env.ML_INTERACTIVE==="1"){console.log("Interactive fictional demo: close the browser to exit.");await new Promise      (resolve=>browser.on("disconnected",()=>resolve()));}
 }finally{await browser.close();}
