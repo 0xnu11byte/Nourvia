@@ -42,7 +42,23 @@ export function view(row: Row, fields: string[]) {
     ),
   };
 }
-function serializeCanonical(value: unknown): string | undefined {
+
+// Mirrors JSON.stringify: an object with a toJSON method (Date, for example)
+// is replaced by that method's result before it is serialized.
+function toPlain(value: unknown): unknown {
+  if (
+    value !== null &&
+    typeof value === "object" &&
+    typeof (value as { toJSON?: unknown }).toJSON === "function"
+  ) {
+    return (value as { toJSON: () => unknown }).toJSON();
+  }
+  return value;
+}
+
+function serializeCanonical(input: unknown): string | undefined {
+  const value = toPlain(input);
+
   if (Array.isArray(value)) {
     const items = Array.from(
       value,
