@@ -30,8 +30,12 @@ try {
     if (process.env.SHOTS)
       await p.screenshot({ path: process.env.SHOTS + "/motion" + i + ".jpg" });
   }
-  await p.getByRole("button", { name: "Screening", exact: true }).click();
+  await p.getByRole("button", { name: "Check surplus", exact: true }).click();
   await p.getByText(/Missing temperature/).waitFor();
+  await p.getByRole("button", { name: "Find shelters", exact: true }).click();
+  await p.getByText(/The dispatcher reserves/).waitFor();
+  await p.getByRole("button", { name: "Plan portions", exact: true }).click();
+  await p.getByText(/28 fewer portions/).waitFor();
   await p.getByRole("button", { name: "WAPE" }).click();
   await p.getByText(/5.08/).waitFor();
   await p.getByRole("button", { name: "\+18" }).click();
