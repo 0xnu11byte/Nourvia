@@ -56,34 +56,45 @@ function toPlain(value: unknown): unknown {
   return value;
 }
 
-function serializeCanonical(input: unknown): string | undefined {
+function serializeCanonical(
+  input: unknown,
+  ancestors: Set<object>
+): string | undefined {
   const value = toPlain(input);
 
-  if (Array.isArray(value)) {
-    const items = Array.from(
-      value,
-      (item) => serializeCanonical(item) ?? "null"
-    );
-    return `[${items.join(",")}]`;
+  if (value === null || typeof value !== "object") {
+    return JSON.stringify(value);
   }
 
-  if (value !== null && typeof value === "object") {
+  if (ancestors.has(value)) {
+    throw new TypeError("Canonical JSON cannot serialize circular structures.");
+  }
+  ancestors.add(value);
+  try {
+    if (Array.isArray(value)) {
+      const items = Array.from(
+        value,
+        (item) => serializeCanonical(item, ancestors) ?? "null"
+      );
+      return `[${items.join(",")}]`;
+    }
+
     const record = value as Record<string, unknown>;
     const properties: string[] = [];
     for (const key of Object.keys(record).sort()) {
-      const encoded = serializeCanonical(record[key]);
+      const encoded = serializeCanonical(record[key], ancestors);
       if (encoded !== undefined) {
         properties.push(`${JSON.stringify(key)}:${encoded}`);
       }
     }
     return `{${properties.join(",")}}`;
+  } finally {
+    ancestors.delete(value);
   }
-
-  return JSON.stringify(value);
 }
 
 export function canonical(value: unknown): string {
-  const encoded = serializeCanonical(value);
+  const encoded = serializeCanonical(value, new Set());
   if (encoded === undefined) {
     throw new TypeError(
       "Canonical JSON requires a serializable top-level value."
