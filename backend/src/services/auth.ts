@@ -52,13 +52,16 @@ export async function signIn(ledger: Ledger, auth: AuthProvider, username: strin
   return sessionWithMembership(ledger, auth, tokens);
 }
 
+const noMembership = () =>
+  new DomainError(403, "forbidden", "This account has no active Nourvia membership.");
+
 export async function sessionWithMembership(ledger: Ledger, auth: AuthProvider, tokens: LoginResponse) {
   if (!tokens.accessToken) return tokens;
   const user = await auth.user(tokens.accessToken);
   const membership = user.sub ? await ledger.get(`USER#${user.sub}`, "MEMBERSHIP") : undefined;
-  check(membership?.active, "This account has no active Nourvia membership.", 403, "forbidden");
+  if (!membership?.active) throw noMembership();
   const org = await ledger.get(`ORG#${membership.org}`);
-  check(org?.active && org.zone === membership.zone, "This account has no active Nourvia membership.", 403, "forbidden");
+  if (!(org?.active && org.zone === membership.zone)) throw noMembership();
   return { ...tokens, role: membership.role, organization: membership.org, zone: membership.zone };
 }
 
