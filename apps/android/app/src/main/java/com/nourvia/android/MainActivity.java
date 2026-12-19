@@ -35,6 +35,19 @@ public final class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
+        FrameLayout root=setUpWindow();
+        web=new WebView(this);
+        root.addView(web,new FrameLayout.LayoutParams(-1,-1));
+        root.requestApplyInsets();
+        web.setBackgroundColor(BG_COLOR);
+        WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
+        configureSettings(web.getSettings());
+        web.setWebViewClient(new AppWebViewClient(root));
+        web.setWebChromeClient(new AppChromeClient());
+        attachNativeBridge();
+    }
+
+    private FrameLayout setUpWindow() {
         getWindow().setStatusBarColor(BG_COLOR);
         getWindow().setNavigationBarColor(BG_COLOR);
         FrameLayout root=new FrameLayout(this);
@@ -49,12 +62,10 @@ public final class MainActivity extends Activity {
             });
         }
         setContentView(root);
-        web=new WebView(this);
-        root.addView(web,new FrameLayout.LayoutParams(-1,-1));
-        root.requestApplyInsets();
-        web.setBackgroundColor(BG_COLOR);
-        WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
-        WebSettings settings=web.getSettings();
+        return root;
+    }
+
+    private void configureSettings(WebSettings settings) {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
@@ -72,49 +83,9 @@ public final class MainActivity extends Activity {
         settings.setTextZoom(100);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
         if(Build.VERSION.SDK_INT>=26)settings.setSafeBrowsingEnabled(true);
+    }
 
-        SiteAssets assets=new SiteAssets(getAssets());
-        web.setWebViewClient(new WebViewClient(){
-            @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest req) {
-                if(SiteAssets.isLocal(req.getUrl()))return assets.get(req.getUrl());
-                return null;
-            }
-            @Override public boolean shouldOverrideUrlLoading(WebView view,WebResourceRequest request) {
-                Uri u=request.getUrl();
-                if(SiteAssets.isLocal(u))return false;
-                // The app never navigates the privileged WebView to a remote page.
-                if(request.isForMainFrame()&&request.hasGesture()&&"https".equals(u.getScheme())) {
-                    try {startActivity(new Intent(Intent.ACTION_VIEW,u).addCategory(Intent.CATEGORY_BROWSABLE));}
-                    catch(ActivityNotFoundException ignored){}
-                }
-                return true;
-            }
-            @Override public void onReceivedSslError(WebView view,SslErrorHandler handler,SslError error){handler.cancel();}
-            @Override public boolean onRenderProcessGone(WebView view,RenderProcessGoneDetail detail) {
-                if(api!=null)api.close();
-                root.removeView(view);view.destroy();web=null;
-                new AlertDialog.Builder(MainActivity.this).setTitle("Nourvia needs to restart")
-                    .setMessage("The Android WebView stopped. Your session was cleared.")
-                    .setPositiveButton("Restart",(d,w)->recreate()).setNegativeButton("Close",(d,w)->finish()).setCancelable(false).show();
-                return true;
-            }
-        });
-        web.setWebChromeClient(new WebChromeClient(){
-            @Override public void onPermissionRequest(PermissionRequest request){request.deny();}
-            @Override public boolean onShowFileChooser(WebView view,ValueCallback<Uri[]> callback,FileChooserParams params) {
-                finishChooser(null);
-                chooser=callback;
-                Intent choose=new Intent(Intent.ACTION_OPEN_DOCUMENT);
-                choose.addCategory(Intent.CATEGORY_OPENABLE);
-                choose.setType("image/*");
-                choose.putExtra(Intent.EXTRA_MIME_TYPES,PHOTO_MIME_TYPES);
-                choose.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                try {startActivityForResult(choose,PHOTO_PICKER);}
-                catch(ActivityNotFoundException e){finishChooser(null);}
-                return true;
-            }
-        });
-
+    private void attachNativeBridge() {
         try {api=new NativeApi(readConfig());}
         catch(Exception e){showStartupError("The APK is missing a valid android-config.json.");return;}
         if(!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)){
@@ -126,6 +97,52 @@ public final class MainActivity extends Activity {
             });
         // Do not restore WebView history across process death: auth is memory-only.
         web.loadUrl(SiteAssets.ORIGIN+"/");
+    }
+
+    private final class AppWebViewClient extends WebViewClient {
+        private final SiteAssets assets=new SiteAssets(getAssets());
+        private final FrameLayout root;
+        AppWebViewClient(FrameLayout root){this.root=root;}
+
+        @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest req) {
+            if(SiteAssets.isLocal(req.getUrl()))return assets.get(req.getUrl());
+            return null;
+        }
+        @Override public boolean shouldOverrideUrlLoading(WebView view,WebResourceRequest request) {
+            Uri u=request.getUrl();
+            if(SiteAssets.isLocal(u))return false;
+            // The app never navigates the privileged WebView to a remote page.
+            if(request.isForMainFrame()&&request.hasGesture()&&"https".equals(u.getScheme())) {
+                try {startActivity(new Intent(Intent.ACTION_VIEW,u).addCategory(Intent.CATEGORY_BROWSABLE));}
+                catch(ActivityNotFoundException ignored){}
+            }
+            return true;
+        }
+        @Override public void onReceivedSslError(WebView view,SslErrorHandler handler,SslError error){handler.cancel();}
+        @Override public boolean onRenderProcessGone(WebView view,RenderProcessGoneDetail detail) {
+            if(api!=null)api.close();
+            root.removeView(view);view.destroy();web=null;
+            new AlertDialog.Builder(MainActivity.this).setTitle("Nourvia needs to restart")
+                .setMessage("The Android WebView stopped. Your session was cleared.")
+                .setPositiveButton("Restart",(d,w)->recreate()).setNegativeButton("Close",(d,w)->finish()).setCancelable(false).show();
+            return true;
+        }
+    }
+
+    private final class AppChromeClient extends WebChromeClient {
+        @Override public void onPermissionRequest(PermissionRequest request){request.deny();}
+        @Override public boolean onShowFileChooser(WebView view,ValueCallback<Uri[]> callback,FileChooserParams params) {
+            finishChooser(null);
+            chooser=callback;
+            Intent choose=new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            choose.addCategory(Intent.CATEGORY_OPENABLE);
+            choose.setType("image/*");
+            choose.putExtra(Intent.EXTRA_MIME_TYPES,PHOTO_MIME_TYPES);
+            choose.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            try {startActivityForResult(choose,PHOTO_PICKER);}
+            catch(ActivityNotFoundException e){finishChooser(null);}
+            return true;
+        }
     }
 
     private JSONObject readConfig() throws Exception {
