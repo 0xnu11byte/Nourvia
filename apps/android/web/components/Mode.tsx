@@ -10,10 +10,11 @@ const Live = dynamic(() => import("./Live"), {
 });
 export default function Mode({ children }: { children: ReactNode }) {
   const path = usePathname();
+  const demo = path === "/demo" || path.startsWith("/demo/");
   const [config, set] = useState<Config>();
   const [error, fail] = useState(false);
   useEffect(() => {
-    if (path === "/" || config || error) return;
+    if (path === "/" || demo || config || error) return;
     const controller = new AbortController();
     fetch("/config.json", { cache: "no-store", signal: controller.signal })
       .then(async (r) => {
@@ -26,8 +27,8 @@ export default function Mode({ children }: { children: ReactNode }) {
         if (!controller.signal.aborted) fail(true);
       });
     return () => controller.abort();
-  }, [path, config, error]);
-  if (path !== "/" && config?.mode !== "mock")
+  }, [path, demo, config, error]);
+  if (path !== "/" && !demo && config?.mode !== "mock")
     return config ? (
       <Live config={config} />
     ) : (

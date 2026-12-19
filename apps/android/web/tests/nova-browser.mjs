@@ -8,7 +8,7 @@ try{
  for(const size of [[1366,768],[390,844]]){
   await page.setViewportSize({width:size[0],height:size[1]});
   for(const role of ["kitchen","donor","admin","shelter","volunteer","recovery"]){
-   await page.goto(base+role+"/");await page.getByRole("button",{name:"Open NOVA assistant"}).click();
+   await page.goto(base+"demo/"+role+"/");await page.getByRole("button",{name:"Open NOVA assistant"}).click();
    const panel=page.getByRole("region",{name:"NOVA assistant"});
    await panel.getByText("How can I help?").waitFor();
    assert.equal(await panel.locator(".novaSuggestions button").count()>=2,true);

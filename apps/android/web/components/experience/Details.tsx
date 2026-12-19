@@ -221,7 +221,7 @@ export default function Details() {
       </section>
       <footer>
         <Logo />
-        <Link prefetch={false} href="/signin/">
+        <Link prefetch={false} href="/demo/">
           Launch Interactive Demo
         </Link>
       </footer>

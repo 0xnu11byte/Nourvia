@@ -194,7 +194,7 @@ export default function Kitchen({ send }: PanelProps) {
             {k.leftover > 0 &&
               !s.batches.some((b) => b.serviceRef === k.id) && (
                 <Button asChild>
-                  <Link href="/donor/?source=kitchen">Report surplus</Link>
+                  <Link href="/demo/donor/?source=kitchen">Report surplus</Link>
                 </Button>
               )}
           </article>

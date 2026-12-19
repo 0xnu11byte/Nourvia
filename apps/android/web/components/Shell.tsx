@@ -45,7 +45,7 @@ export default function Shell({
                 title={x}
                 aria-label={x}
                 key={x}
-                href={"/" + x + "/"}
+                href={"/demo/" + x + "/"}
                 aria-current={role === x ? "page" : undefined}
               >
                 {role === x && (
@@ -60,7 +60,7 @@ export default function Shell({
             );
           })}
         </nav>
-        <Link href="/signin/" aria-label="Demo sign-in">
+        <Link href="/demo/" aria-label="Demo sign-in">
           <ArrowLeftRight size={18} />
           <span>Demo sign-in</span>
         </Link>

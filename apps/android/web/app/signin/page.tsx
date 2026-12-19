@@ -75,7 +75,7 @@ export default function Signin() {
               if (!navigator.onLine)
                 return error("Reconnect to open the workspace.");
               await api.health();
-              router.push("/" + r + "/");
+              router.push("/demo/" + r + "/");
             }}
           >
             <Sketch i={j} />
@@ -87,7 +87,7 @@ export default function Signin() {
           </button>
         ))}
       </div>
-      <Link className="auth-demo-entry" href="/partner-access/">Preview partner sign-in <ArrowUpRight size={17}/></Link>
+      <Link className="auth-demo-entry" href="/partner-access/">Partner sign-in <ArrowUpRight size={17}/></Link>
       {err && <p role="alert">{err}</p>}
     </main>
   );

@@ -10,8 +10,7 @@ import {
   type Path,
 } from "../lib/contracts";
 import { kg, toGrams, validatePhoto } from "../lib/units";
-// The uploaded archive did not contain contract.json. Test the frozen generated routes against supplied fixtures.
-const contract = { routes: Object.values(routes).map(r => ({ route: r.method + " " + r.path, roles: r.roles, status: r.status, params: r.zone ? [["zone"]] : [] as string[][] })) };
+import contract from "../contract.json";
 import { roles, seed } from "../lib/fixtures";
 import { demoOperations } from "../lib/demoViews";
 import { fixtures, trip } from "./http-fixtures";

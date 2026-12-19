@@ -267,7 +267,7 @@ export default function Story() {
                   <button className="lime" onClick={() => jump(1)}>
                     Explore the Platform <ArrowDown size={18} />
                   </button>
-                  <Link prefetch={false} className="ghost" href="/signin/">
+                  <Link prefetch={false} className="ghost" href="/demo/">
                     <Play size={16} /> Launch Interactive Demo
                   </Link>
                 </div>
@@ -380,7 +380,7 @@ export default function Story() {
                       Run the handoffs yourself, from a kitchen forecast to the
                       final receipt.
                     </p>
-                    <Link prefetch={false} className="lime" href="/signin/">
+                    <Link prefetch={false} className="lime" href="/demo/">
                       Launch Interactive Demo <ArrowUpRight />
                     </Link>
                   </>

@@ -254,6 +254,7 @@ async function main() {
       viewport: { width: 390, height: 844 },
       serviceWorkers: "block",
     });
+    await preview.route(base + "config.json", r => r.fulfill({json:{mode:"mock",apiUrl:"",novaEnabled:true}}));
     await preview.goto(base + "register/");
     await preview.getByText(/Preview only/).waitFor();
     assert.ok(
@@ -263,6 +264,7 @@ async function main() {
     );
     await preview.getByRole("link", { name: "Explore demo" }).click();
     await preview.getByText("Choose a workspace.").waitFor();
+    await preview.waitForURL(base+"demo/");
     console.log("Demo preview remains separate from live accounts");
     await preview.close();
   } finally {

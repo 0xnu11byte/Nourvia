@@ -7,6 +7,9 @@ const browser = await chromium.launch({
 const page = await browser.newPage({ reducedMotion: "reduce" });
 const base = process.env.BASE || "http://127.0.0.1:4173/";
 const errors = [];
+const apiRequests = [];
+// Explicit demo routes must work against a live deployment without touching its API.
+await page.route("https://4lk8jc64r2.execute-api.eu-north-1.amazonaws.com/**", async r => { apiRequests.push(r.request().url()); await r.abort(); });
 page.on("pageerror", (e) => {
   console.error(e);
   errors.push(e);
@@ -28,17 +31,17 @@ try {
     await page.setViewportSize({ width, height });
     for (const name of [
       "",
-      "signin",
-      "donor",
-      "kitchen",
-      "admin",
-      "volunteer",
-      "shelter",
-      "recovery",
+      "demo",
+      "demo/donor",
+      "demo/kitchen",
+      "demo/admin",
+      "demo/volunteer",
+      "demo/shelter",
+      "demo/recovery",
     ]) {
       await page.goto(base + (name ? name + "/" : ""));
       await page.waitForTimeout(
-        ["admin", "volunteer"].includes(name) ? 620 : 150,
+        ["demo/admin", "demo/volunteer"].includes(name) ? 620 : 150,
       );
       await page.evaluate(() => document.fonts.ready);
       const w = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -57,8 +60,8 @@ try {
     await page.waitForTimeout(300);
   };
   const role = async (r) => {
-    await page.locator('nav a[href="/' + r + '/"]').click();
-    await page.waitForURL("**/" + r + "/");
+    await page.locator('nav a[href="/demo/' + r + '/"]').click();
+    await page.waitForURL(base + "demo/" + r + "/");
   };
   const check = async (text) =>
     page.getByText(text, { exact: false }).first().waitFor();
@@ -66,11 +69,14 @@ try {
   for (const [name, target] of [
     ["Donate Food", "donor"],
     ["Request Food", "shelter"],
-    ["Launch Interactive Demo", "signin"],
+    ["Launch Interactive Demo", "demo"],
   ]) {
     await page.getByRole("link", { name }).first().click();
     await page.waitForURL("**/" + target + "/");
-    if (target !== "signin") await page.goBack();
+    if (target !== "demo") {
+      await page.getByRole("heading", {name:"Welcome back."}).waitFor();
+      await page.goBack();
+    }
   }
   await page.getByRole("button", { name: /kitchen/i }).click();
   await click("Estimate demand");
@@ -135,6 +141,7 @@ try {
     "0",
   ]);
   assert.deepEqual(errors, []);
+  assert.deepEqual(apiRequests, [], "Demo must never call the live API");
   console.log("Browser replay passed");
 } finally {
   await browser.close();

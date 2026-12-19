@@ -1,7 +1,7 @@
 1:"$Sreact.fragment"
 2:"static/chunks/3386-bd876e86a49ae3d8.js"
 3:"static/chunks/7726-144e59400cb3f5c4.js"
-4:"static/chunks/app/layout-57a840d1d29859de.js"
+4:"static/chunks/app/layout-730d686d65f12633.js"
 5:I[79376,["3386","$2","7726","$3","7177","$4"],"default"]
 6:I[57121,[],""]
 7:I[74581,[],""]
@@ -9,24 +9,25 @@ b:I[61304,[],"ClientPageRoot"]
 c:"static/chunks/62726604-ae37e7997efe4b67.js"
 d:"static/chunks/4709-d9f2e9165adcac37.js"
 e:"static/chunks/6145-309d23d05cd91543.js"
-f:"static/chunks/app/donor/page-5205858cf485b422.js"
-10:I[62522,["9632","$c","3386","$2","4709","$d","6145","$e","7726","$3","9265","$f"],"default"]
-13:I[90484,[],"OutletBoundary"]
-14:"$Sreact.suspense"
-16:"ViewportBoundary"
-17:I[90484,[],"$16"]
-19:"MetadataBoundary"
-1a:I[90484,[],"$19"]
-1c:I[27123,[],"default",1]
+f:"static/chunks/2522-2f1ea6dd6f13b394.js"
+10:"static/chunks/app/donor/page-585f0d1df7d9c20c.js"
+11:I[62522,["9632","$c","3386","$2","4709","$d","6145","$e","7726","$3","2522","$f","9265","$10"],"default"]
+14:I[90484,[],"OutletBoundary"]
+15:"$Sreact.suspense"
+17:"ViewportBoundary"
+18:I[90484,[],"$17"]
+1a:"MetadataBoundary"
+1b:I[90484,[],"$1a"]
+1d:I[27123,[],"default",1]
 :HL["/_next/static/css/cb444bc4e6c690b1.css","style"]
 9:X
-a:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":[["$","$Lb",null,{"Component":"$10","serverProvidedParams":{"searchParams":{},"params":{},"promises":["$@11","$@12"]}}],null,["$","$L13",null,{"children":["$","$14",null,{"name":"Next.MetadataOutlet","children":"$@15"}]}]]}],"p":false,"v":null}}]]
+a:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":[["$","$Lb",null,{"Component":"$11","serverProvidedParams":{"searchParams":{},"params":{},"promises":["$@12","$@13"]}}],null,["$","$L14",null,{"children":["$","$15",null,{"name":"Next.MetadataOutlet","children":"$@16"}]}]]}],"p":false,"v":null}}]]
 8:[["children",{"s":"donor","h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L7",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$9"},"c":"$Qa"}]]
-0:{"P":null,"c":["","donor",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/cb444bc4e6c690b1.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"en","children":["$","body",null,{"children":["$","$L5",null,{"children":["$","$L6",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L7",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]}]]}],"p":false,"v":null},"c":"$Q8"},"h":{"r":["$","$1","h",{"children":[null,["$","$L17",null,{"children":"$L18"}],["$","$L1a",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$14",null,{"name":"Next.Metadata","children":"$L1b"}]}],null]}],null]}],"p":false,"v":null}},"m":"$undefined","G":["$1c",[]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"yzm5TFRB3GoaZFo3nv_55"}
+0:{"P":null,"c":["","donor",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/cb444bc4e6c690b1.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"en","children":["$","body",null,{"children":["$","$L5",null,{"children":["$","$L6",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L7",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]}]]}],"p":false,"v":null},"c":"$Q8"},"h":{"r":["$","$1","h",{"children":[null,["$","$L18",null,{"children":"$L19"}],["$","$L1b",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$15",null,{"name":"Next.Metadata","children":"$L1c"}]}],null]}],null]}],"p":false,"v":null}},"m":"$undefined","G":["$1d",[]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"i7CtjjXe0amI8hdibAX71"}
 9:C
-11:{}
-12:"$a:0:1:d:r:props:children:0:props:serverProvidedParams:params"
-18:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
-1d:I[86869,[],"IconMark"]
-15:null
-1b:[["$","title","0",{"children":"Nourvia · Food intelligence"}],["$","meta","1",{"name":"description","content":"Predict. Prevent. Redistribute. Recover."}],["$","link","2",{"rel":"manifest","href":"/manifest.webmanifest","crossOrigin":"$undefined"}],["$","meta","3",{"property":"og:title","content":"Nourvia · Food intelligence"}],["$","meta","4",{"property":"og:description","content":"Predict. Prevent. Redistribute. Recover."}],["$","meta","5",{"property":"og:image","content":"http://localhost:3000/social.jpg"}],["$","meta","6",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","7",{"name":"twitter:title","content":"Nourvia · Food intelligence"}],["$","meta","8",{"name":"twitter:description","content":"Predict. Prevent. Redistribute. Recover."}],["$","meta","9",{"name":"twitter:image","content":"http://localhost:3000/social.jpg"}],["$","link","10",{"rel":"icon","href":"/192.png"}],["$","$L1d","11",{}]]
+12:{}
+13:"$a:0:1:d:r:props:children:0:props:serverProvidedParams:params"
+19:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+1e:I[86869,[],"IconMark"]
+16:null
+1c:[["$","title","0",{"children":"Nourvia · Food intelligence"}],["$","meta","1",{"name":"description","content":"Predict. Prevent. Redistribute. Recover."}],["$","link","2",{"rel":"manifest","href":"/manifest.webmanifest","crossOrigin":"$undefined"}],["$","meta","3",{"property":"og:title","content":"Nourvia · Food intelligence"}],["$","meta","4",{"property":"og:description","content":"Predict. Prevent. Redistribute. Recover."}],["$","meta","5",{"property":"og:image","content":"http://localhost:3000/social.jpg"}],["$","meta","6",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","7",{"name":"twitter:title","content":"Nourvia · Food intelligence"}],["$","meta","8",{"name":"twitter:description","content":"Predict. Prevent. Redistribute. Recover."}],["$","meta","9",{"name":"twitter:image","content":"http://localhost:3000/social.jpg"}],["$","link","10",{"rel":"icon","href":"/192.png"}],["$","$L1e","11",{}]]
