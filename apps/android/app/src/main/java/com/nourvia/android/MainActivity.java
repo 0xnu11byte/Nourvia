@@ -102,7 +102,7 @@ public final class MainActivity extends Activity {
         web.setWebChromeClient(new WebChromeClient(){
             @Override public void onPermissionRequest(PermissionRequest request){request.deny();}
             @Override public boolean onShowFileChooser(WebView view,ValueCallback<Uri[]> callback,FileChooserParams params) {
-                if(chooser!=null)chooser.onReceiveValue(null);
+                finishChooser(null);
                 chooser=callback;
                 Intent choose=new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 choose.addCategory(Intent.CATEGORY_OPENABLE);
@@ -110,7 +110,7 @@ public final class MainActivity extends Activity {
                 choose.putExtra(Intent.EXTRA_MIME_TYPES,PHOTO_MIME_TYPES);
                 choose.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 try {startActivityForResult(choose,PHOTO_PICKER);}
-                catch(ActivityNotFoundException e){chooser.onReceiveValue(null);chooser=null;}
+                catch(ActivityNotFoundException e){finishChooser(null);}
                 return true;
             }
         });
@@ -141,10 +141,15 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int request,int result,Intent data){
         super.onActivityResult(request,result,data);
-        if(request!=PHOTO_PICKER||chooser==null)return;
+        if(request!=PHOTO_PICKER)return;
         Uri uri=result==RESULT_OK&&data!=null?data.getData():null;
-        chooser.onReceiveValue(uri!=null&&"content".equals(uri.getScheme())?new Uri[]{uri}:null);
-        chooser=null;
+        finishChooser(uri!=null&&"content".equals(uri.getScheme())?new Uri[]{uri}:null);
+    }
+    private void finishChooser(Uri[] result){
+        if(chooser!=null){
+            chooser.onReceiveValue(result);
+            chooser=null;
+        }
     }
     @Override public void onBackPressed(){
         if(web!=null&&web.canGoBack())web.goBack();else super.onBackPressed();
@@ -152,7 +157,7 @@ public final class MainActivity extends Activity {
     @Override protected void onPause(){if(web!=null)web.onPause();super.onPause();}
     @Override protected void onResume(){super.onResume();if(web!=null)web.onResume();}
     @Override protected void onDestroy(){
-        if(chooser!=null){chooser.onReceiveValue(null);chooser=null;}
+        finishChooser(null);
         if(api!=null){api.close();api=null;}
         if(web!=null){web.stopLoading();web.destroy();web=null;}
         super.onDestroy();
