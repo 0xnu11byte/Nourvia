@@ -20,20 +20,25 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
+import java.util.Set;
 import org.json.JSONObject;
 
 public final class MainActivity extends Activity {
+    private static final int BG_COLOR = Color.rgb(8, 14, 28);
+    private static final int PHOTO_PICKER = 701;
+    private static final String[] PHOTO_MIME_TYPES = {"image/jpeg", "image/png", "image/webp"};
+    private static final Set<String> ALLOWED_ORIGINS = Collections.singleton(SiteAssets.ORIGIN);
+
     private WebView web;
     private NativeApi api;
     private ValueCallback<Uri[]> chooser;
-    private static final int PHOTO_PICKER=701;
 
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
-        getWindow().setStatusBarColor(Color.rgb(8,14,28));
-        getWindow().setNavigationBarColor(Color.rgb(8,14,28));
+        getWindow().setStatusBarColor(BG_COLOR);
+        getWindow().setNavigationBarColor(BG_COLOR);
         FrameLayout root=new FrameLayout(this);
-        root.setBackgroundColor(Color.rgb(8,14,28));
+        root.setBackgroundColor(BG_COLOR);
         if(Build.VERSION.SDK_INT>=30) {
             getWindow().setDecorFitsSystemWindows(false);
             root.setOnApplyWindowInsetsListener((v, insets)->{
@@ -47,7 +52,7 @@ public final class MainActivity extends Activity {
         web=new WebView(this);
         root.addView(web,new FrameLayout.LayoutParams(-1,-1));
         root.requestApplyInsets();
-        web.setBackgroundColor(Color.rgb(8,14,28));
+        web.setBackgroundColor(BG_COLOR);
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
         WebSettings settings=web.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -102,7 +107,7 @@ public final class MainActivity extends Activity {
                 Intent choose=new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 choose.addCategory(Intent.CATEGORY_OPENABLE);
                 choose.setType("image/*");
-                choose.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"image/jpeg","image/png","image/webp"});
+                choose.putExtra(Intent.EXTRA_MIME_TYPES,PHOTO_MIME_TYPES);
                 choose.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 try {startActivityForResult(choose,PHOTO_PICKER);}
                 catch(ActivityNotFoundException e){chooser.onReceiveValue(null);chooser=null;}
@@ -115,7 +120,7 @@ public final class MainActivity extends Activity {
         if(!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)){
             showStartupError("Update Android System WebView or Chrome, then reopen Nourvia.");return;
         }
-        WebViewCompat.addWebMessageListener(web,"NourviaNative",Collections.singleton(SiteAssets.ORIGIN),
+        WebViewCompat.addWebMessageListener(web,"NourviaNative",ALLOWED_ORIGINS,
             (view,message,sourceOrigin,isMainFrame,reply)->{
                 if(isMainFrame&&SiteAssets.isLocal(sourceOrigin)&&api!=null)api.receive(message.getData(),reply,this);
             });
