@@ -1,5 +1,6 @@
 {
-  "mode": "mock",
+  "mode": "api",
   "apiUrl": "",
+  "region": "",
   "novaEnabled": true
 }
