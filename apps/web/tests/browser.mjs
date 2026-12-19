@@ -57,8 +57,9 @@ try {
     await page.waitForTimeout(300);
   };
   const role = async (r) => {
-    await page.locator('nav a[href="/' + r + '/"]').click();
-    await page.waitForURL("**/" + r + "/");
+    const target = "/demo/" + r + "/";
+    await page.locator('nav a[href="' + target + '"]').click();
+    await page.waitForURL("**" + target);
   };
   const check = async (text) =>
     page.getByText(text, { exact: false }).first().waitFor();
@@ -66,13 +67,16 @@ try {
   for (const [name, target] of [
     ["Donate Food", "donor"],
     ["Request Food", "shelter"],
-    ["Launch Interactive Demo", "signin"],
+    ["Launch Interactive Demo", "demo"],
   ]) {
     await page.getByRole("link", { name }).first().click();
     await page.waitForURL("**/" + target + "/");
-    if (target !== "signin") await page.goBack();
+    if (target !== "demo") await page.goBack();
   }
+  await page.getByRole("heading", { name: "Choose a workspace." }).waitFor();
   await page.getByRole("button", { name: /kitchen/i }).click();
+  await page.waitForURL("**/demo/kitchen/");
+  await page.getByRole("heading", { name: "Dinner planning" }).waitFor();
   await click("Estimate demand");
   await check("172 diners");
   await role("donor");

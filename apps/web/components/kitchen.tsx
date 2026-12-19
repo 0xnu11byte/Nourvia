@@ -5,6 +5,7 @@ import { features } from "@/lib/fixtures";
 import { useDemo, Field, PanelProps, Stats, Empty, Badge } from "./shared";
 import { Button } from "./ui/button";
 import { estimateDemand } from "@/lib/api";
+import { demoPath } from "@/lib/demoPaths";
 const Chart = dynamic(() => import("./chart"), {
   ssr: false,
   loading: () => <div className="skeleton" />,
@@ -194,7 +195,7 @@ export default function Kitchen({ send }: PanelProps) {
             {k.leftover > 0 &&
               !s.batches.some((b) => b.serviceRef === k.id) && (
                 <Button asChild>
-                  <Link href="/donor/?source=kitchen">Report surplus</Link>
+                  <Link href={`${demoPath("donor")}?source=kitchen`}>Report surplus</Link>
                 </Button>
               )}
           </article>

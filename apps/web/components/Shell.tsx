@@ -11,6 +11,7 @@ import { RotateCcw, Wifi, WifiOff, Clock3, ArrowLeftRight } from "lucide-react";
 import { Role } from "@/lib/types";
 import { roles, titles, time } from "@/lib/fixtures";
 import { useDemo, Logo, icons, PanelProps } from "./shared";
+import { demoPath } from "@/lib/demoPaths";
 export default function Shell({
   role,
   Panel,
@@ -45,7 +46,7 @@ export default function Shell({
                 title={x}
                 aria-label={x}
                 key={x}
-                href={"/" + x + "/"}
+                href={demoPath(x)}
                 aria-current={role === x ? "page" : undefined}
               >
                 {role === x && (
@@ -60,7 +61,7 @@ export default function Shell({
             );
           })}
         </nav>
-        <Link href="/signin/" aria-label="Demo sign-in">
+        <Link href="/partner-access/" aria-label="Demo sign-in">
           <ArrowLeftRight size={18} />
           <span>Demo sign-in</span>
         </Link>

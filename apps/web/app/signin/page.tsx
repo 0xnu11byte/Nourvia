@@ -6,6 +6,7 @@ import { ArrowUpRight } from "lucide-react";
 import { roles, titles } from "@/lib/fixtures";
 import { api } from "@/lib/api";
 import { Logo, icons } from "@/components/shared";
+import { demoPath } from "@/lib/demoPaths";
 const purpose = [
   "Estimate demand, adjust servings and record leftovers.",
   "Document surplus and submit a batch for human review.",
@@ -75,7 +76,7 @@ export default function Signin() {
               if (!navigator.onLine)
                 return error("Reconnect to open the workspace.");
               await api.health();
-              router.push("/" + r + "/");
+              router.push(demoPath(r));
             }}
           >
             <Sketch i={j} />

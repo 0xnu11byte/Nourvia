@@ -221,7 +221,7 @@ export default function AuthPortal({
               <ArrowLeft size={16} /> Home
             </Link>
             {preview && (
-              <Link href="/signin/" className="auth-demo-link">
+              <Link href="/demo/" className="auth-demo-link">
                 Explore demo <ArrowRight size={15} />
               </Link>
             )}
