@@ -52,13 +52,16 @@ export async function signIn(ledger: Ledger, auth: AuthProvider, username: strin
   return sessionWithMembership(ledger, auth, tokens);
 }
 
+const noMembership = () =>
+  new DomainError(403, "forbidden", "This account has no active Nourvia membership.");
+
 export async function sessionWithMembership(ledger: Ledger, auth: AuthProvider, tokens: LoginResponse) {
   if (!tokens.accessToken) return tokens;
   const user = await auth.user(tokens.accessToken);
   const membership = user.sub ? await ledger.get(`USER#${user.sub}`, "MEMBERSHIP") : undefined;
-  check(membership?.active, "This account has no active Nourvia membership.", 403, "forbidden");
+  if (!membership?.active) throw noMembership();
   const org = await ledger.get(`ORG#${membership.org}`);
-  check(org?.active && org.zone === membership.zone, "This account has no active Nourvia membership.", 403, "forbidden");
+  if (!(org?.active && org.zone === membership.zone)) throw noMembership();
   return { ...tokens, role: membership.role, organization: membership.org, zone: membership.zone };
 }
 
@@ -66,6 +69,8 @@ export async function confirmRegistration(ledger: Ledger, auth: AuthProvider, id
   const pending = await ledger.get(registrationKey(id));
   check(pending && (pending.completed || pending.purgeAt > Date.now() / 1000),
     "This registration is unavailable or has expired.", 404, "not_found");
+  // Reject a bad role before any organization, membership or email records are written.
+  check(partnerRoles.includes(pending.role), "This registration has an invalid partner role.", 403, "forbidden");
 
   if (!pending.completed) {
     await auth.confirm(pending.username, code);
@@ -100,7 +105,6 @@ export async function confirmRegistration(ledger: Ledger, auth: AuthProvider, id
     if (!retry.accessToken) return retry;
   }
 
-  check(partnerRoles.includes(pending.role), "This registration has an invalid partner role.", 403, "forbidden");
   await auth.assignGroup(pending.username, pending.role);
   // Issue fresh tokens so the Cognito group is present on the first authenticated request.
   return sessionWithMembership(ledger, auth, await auth.login(pending.username, password));

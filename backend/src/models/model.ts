@@ -42,32 +42,59 @@ export function view(row: Row, fields: string[]) {
     ),
   };
 }
-function serializeCanonical(value: unknown): string | undefined {
-  if (Array.isArray(value)) {
-    const items = Array.from(
-      value,
-      (item) => serializeCanonical(item) ?? "null"
-    );
-    return `[${items.join(",")}]`;
+
+// Mirrors JSON.stringify: an object with a toJSON method (Date, for example)
+// is replaced by that method's result before it is serialized.
+function toPlain(value: unknown): unknown {
+  if (
+    value !== null &&
+    typeof value === "object" &&
+    typeof (value as { toJSON?: unknown }).toJSON === "function"
+  ) {
+    return (value as { toJSON: () => unknown }).toJSON();
+  }
+  return value;
+}
+
+function serializeCanonical(
+  input: unknown,
+  ancestors: Set<object>
+): string | undefined {
+  const value = toPlain(input);
+
+  if (value === null || typeof value !== "object") {
+    return JSON.stringify(value);
   }
 
-  if (value !== null && typeof value === "object") {
+  if (ancestors.has(value)) {
+    throw new TypeError("Canonical JSON cannot serialize circular structures.");
+  }
+  ancestors.add(value);
+  try {
+    if (Array.isArray(value)) {
+      const items = Array.from(
+        value,
+        (item) => serializeCanonical(item, ancestors) ?? "null"
+      );
+      return `[${items.join(",")}]`;
+    }
+
     const record = value as Record<string, unknown>;
     const properties: string[] = [];
     for (const key of Object.keys(record).sort()) {
-      const encoded = serializeCanonical(record[key]);
+      const encoded = serializeCanonical(record[key], ancestors);
       if (encoded !== undefined) {
         properties.push(`${JSON.stringify(key)}:${encoded}`);
       }
     }
     return `{${properties.join(",")}}`;
+  } finally {
+    ancestors.delete(value);
   }
-
-  return JSON.stringify(value);
 }
 
 export function canonical(value: unknown): string {
-  const encoded = serializeCanonical(value);
+  const encoded = serializeCanonical(value, new Set());
   if (encoded === undefined) {
     throw new TypeError(
       "Canonical JSON requires a serializable top-level value."

@@ -39,6 +39,12 @@ const unwire = (row: Fields) =>
 
 export const ZONE_INDEX = "GSI1";
 
+// Cancellation reasons that mean another writer got there first.
+const CONFLICT_CODES: ReadonlySet<string> = new Set([
+  "ConditionalCheckFailed",
+  "TransactionConflict",
+]);
+
 export class DynamoLedger implements Ledger {
   readonly call: (name: string, params: Fields) => Promise<Fields>;
   readonly table: string;
@@ -109,7 +115,7 @@ export class DynamoLedger implements Ledger {
         error?.name === "TransactionCanceledException" &&
         (!error.CancellationReasons?.length ||
           error.CancellationReasons.some((r: Fields) =>
-            ["ConditionalCheckFailed", "TransactionConflict"].includes(r.Code)
+            CONFLICT_CODES.has(r.Code)
           ))
       ) {
         throw new DomainError(
