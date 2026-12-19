@@ -821,3 +821,43 @@ footer {
 .light p {
   color: var(--muted);
 }
+
+/* Food waste examples on the public home page. */
+.home .wasteGuide h2 {max-width:21em;margin-bottom:30px;text-wrap:balance}
+.wgOptions,.wgOptions button,.wgLine,.wgLegend,.wgLegend span,.wgRoute{display:flex;align-items:center;gap:10px}
+.wgOptions{flex-wrap:wrap;margin-bottom:24px}
+.wgOptions button{border-radius:100px;border:1px solid #46556b;padding:12px 20px;font-weight:650}
+.wgOptions button:hover{border-color:var(--brand)}
+.wgOptions button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:var(--night)}
+.wgExample{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6vw;align-items:center;animation:come .38s var(--ease) both}
+.wgVisual{padding:clamp(20px,3vw,48px);border-radius:24px;border:1px solid #38465d;background:radial-gradient(ellipse at 100% 0,#19344b,transparent 72%),var(--night)}
+.home .chapter .wgVisual small{color:var(--intelligence)}
+.wgNumber{font:700 clamp(44px,5vw,80px)/1.15 var(--title);letter-spacing:-.06em;margin:16px 0}
+.wgNumber span{font:500 clamp(14px,1.4vw,22px)/1.4 "DM Sans Variable",sans-serif;color:#cedbed;letter-spacing:0}
+.wgGrid{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:clamp(3px,.4vw,7px)}
+.wgGrid i,.wgLegend span:before{background:var(--intelligence);border-radius:100px}
+.wgGrid i{height:clamp(6px,.68vw,12px);animation:come .32s both}
+.wgGrid i:nth-child(n+173),.wgLegend span+span:before{background:transparent;border:1px solid #ffae70}
+.wgLegend{margin-top:16px;justify-content:space-between;font-size:14px;flex-wrap:wrap}
+.wgLegend span:before{content:"";width:10px;height:10px}
+.wgLine{border-top:1px solid #ffffff24;padding:13px 0;font-weight:600}
+.wgLine svg{color:var(--intelligence);flex:none;width:19px}
+.wgLine.wgAlert,.wgLine.wgAlert svg{color:var(--warning)}
+.wgRoute{gap:4px;margin:24px 0;animation:mask .65s both}
+.wgRoute i{flex:2;height:16px;background:var(--intelligence);border-radius:6px}
+.wgRoute i+i{flex:1;background:var(--brand)}
+.wasteGuide .wgVisual p,.wasteGuide .wgCaption{font-size:14px;max-width:none;margin:18px 0 0;color:#b7c7dc}
+.wgDecision h3{font-size:clamp(28px,2.9vw,54px);max-width:17em}
+.wgDecision>div{border-left:3px solid var(--brand);padding-left:20px;margin-top:28px}
+.wgDecision>div p{color:var(--paper);margin:8px 0 0}
+@media(max-width:800px){
+  .wgExample{grid-template-columns:1fr;gap:24px}
+  .wgOptions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .wgOptions button{border-radius:14px;padding:12px 3px;flex-direction:column;font-size:clamp(12px,3.4vw,16px);line-height:1.2;text-align:center;height:100%}
+  .wgLegend{font-size:12px}
+  .wgLegend span{gap:5px}
+  .wgDecision p{max-width:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .wgExample,.wgGrid i,.wgRoute{animation:none}
+}

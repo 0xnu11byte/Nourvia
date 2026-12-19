@@ -1,28 +1,8 @@
 "use client";
 import { useState } from "react";
 import { Logo } from "../shared";
-import { ArrowRight, ChartSpline, ScanEye, Route } from "lucide-react";
+import WasteGuide from "./WasteGuide";
 import Link from "next/link";
-const specialists = [
-  [
-    "Forecast",
-    "200 registrations, roasted vegetables, clear weather, no event",
-    "172 diners, 8 reserve, 14.4 kg rice at 80 g per serving",
-    "The comparable dinner estimate informs the kitchen. Staff choose the serving plan.",
-  ],
-  [
-    "Screening",
-    "Meal photo, preparation time, packaging and handling log",
-    "Packaging visible. Missing temperature record flagged for review.",
-    "A reviewer must check the evidence and authorize release. A photograph cannot establish safety.",
-  ],
-  [
-    "Rescue",
-    "45 meals, open requests, diet, travel times and available drivers",
-    "A is full. Propose 30 for B and 15 for C with seven minutes of slack.",
-    "Only a validated reservation commits portions. The supervisor coordinates the next check.",
-  ],
-];
 const metrics = [
   ["MAE", "19.54", "8.21", "portions per service"],
   ["WAPE", "12.10", "5.08", "% of demand"],
@@ -42,51 +22,13 @@ const reserve = [
   [2, 1_118],
 ];
 export default function Details() {
-  const [i, pick] = useState(0),
-    [m, metric] = useState(0),
+  const [m, metric] = useState(0),
     [r, set] = useState(0),
     [p, select] = useState(0),
     [receipt, inspect] = useState(0);
   return (
     <>
-      <section className="chapter" id="technology">
-        <small>Technology / Simulated tools</small>
-        <h2>Who makes the decision?</h2>
-        <div className="duo">
-          <div>
-            <div className="nodes">
-              {[ChartSpline, ScanEye, Route].map((Icon, j) => (
-                <button key={j} aria-pressed={i === j} onClick={() => pick(j)}>
-                  <Icon />
-                  {specialists[j][0]}
-                </button>
-              ))}
-            </div>
-            <svg viewBox="0 0 360 65" className="wire" key={i}>
-              {[60, 180, 300].map((x, j) => (
-                <path
-                  key={x}
-                  d={"M" + x + " 0 Q" + x + " 34 180 34 V65"}
-                  stroke={i === j ? "#45d9f5" : "#7889a3"}
-                  strokeWidth="2"
-                  fill="none"
-                />
-              ))}
-            </svg>
-            <div className="hub">
-              Supervisor <ArrowRight />{" "}
-              {i === 1 ? "Human review" : "Validated operations"}
-            </div>
-          </div>
-          <div className="readout" key={i}>
-            <small>Input</small>
-            <p>{specialists[i][1]}</p>
-            <small>Proposal</small>
-            <p>{specialists[i][2]}</p>
-            <b>{specialists[i][3]}</b>
-          </div>
-        </div>
-      </section>
+      <WasteGuide />
       <section className="chapter light" id="impact">
         <small>Impact / Offline benchmark</small>
         <h2>What changes with a forecast?</h2>
