@@ -153,7 +153,7 @@ final class NativeApi {
         try(InputStream in=body.byteStream(); java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream()) {
             byte[] buf=new byte[8192]; int n;
             while((n=in.read(buf))!=-1){if(out.size()+n>MAX_RESPONSE)throw new IOException("Response too large");out.write(buf,0,n);}
-            return new String(out.toByteArray(),StandardCharsets.UTF_8);
+            return out.toString(StandardCharsets.UTF_8.name());
         }
     }
     private static JSONObject error(String id,String message) {
