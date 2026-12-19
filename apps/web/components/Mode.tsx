@@ -4,16 +4,18 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import type { Config } from "@/lib/cognito";
 import { Provider } from "./shared";
+import { isDemoPath } from "@/lib/demoPaths";
 const Live = dynamic(() => import("./Live"), {
   ssr: false,
   loading: () => <p role="status">Opening secure workspace…</p>,
 });
 export default function Mode({ children }: { children: ReactNode }) {
   const path = usePathname();
+  const publicPreview = path === "/" || isDemoPath(path);
   const [config, set] = useState<Config>();
   const [error, fail] = useState(false);
   useEffect(() => {
-    if (path === "/" || config || error) return;
+    if (publicPreview || config || error) return;
     const controller = new AbortController();
     fetch("/config.json", { cache: "no-store", signal: controller.signal })
       .then(async (r) => {
@@ -26,8 +28,8 @@ export default function Mode({ children }: { children: ReactNode }) {
         if (!controller.signal.aborted) fail(true);
       });
     return () => controller.abort();
-  }, [path, config, error]);
-  if (path !== "/" && config?.mode !== "mock")
+  }, [publicPreview, config, error]);
+  if (!publicPreview && config?.mode !== "mock")
     return config ? (
       <Live config={config} />
     ) : (
