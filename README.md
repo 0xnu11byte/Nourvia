@@ -1,208 +1,211 @@
+![Nourvia. Waste less food. Feed more people. A rotating globe connects planning, review, routing and receipt.](docs/readme/motion/world.gif)
+
 # Nourvia
 
-**Food demand forecasting, surplus redistribution and material recovery**
+**A kitchen needs to know how much to cook. A shelter needs to know what will arrive, and when.** Nourvia helps both teams make those decisions while there is still time to act.
 
-[Run locally](#run-locally) · [Architecture](#architecture) · [Forecasting](#forecasting) · [NOVA](#nova) · [Engineering guide](#engineering-guide) · [Still images](docs/readme/README.md)
+[Run the demo](#run-locally) · [Follow a delivery](#the-driver-cancels) · [Explore NOVA](#nova) · [Inspect the model](#model-evidence) · [Architecture](#architecture) · [Read without motion](docs/readme/README.md)
 
-![Fictional delivery replay. A kitchen releases 45 portions. Shelter B confirms 30 and shelter C confirms 15.](docs/readme/motion/journey.gif)
+## Where food goes to waste
 
-**When do 45 meals count as delivered?** At pickup, the count is zero. Shelter B confirms 30 portions. Shelter C confirms the remaining 15. If either shelter retries its receipt, the total stays at 45.
+![Global food waste in 2022 totalled an estimated 1.05 billion tonnes. Households accounted for 60%, food service 28% and retail 12%.](docs/readme/motion/share.gif)
 
-That sequence comes from the [replay test](apps/web/tests/replay.test.ts). The same test cancels the first volunteer’s trip, reassigns it and checks that the original volunteer can no longer collect the food.
+**Nearly one fifth of the food available to consumers went to waste.** The [2026 UN Sustainable Development Goals Report](https://unstats.un.org/sdgs/report/2026/goal-12/) uses **2022** as the reference year for that global estimate. The total includes inedible parts. [UNEP’s March 2026 update](https://www.unep.org/en/news-and-stories/press-release/food-waste-focus-world-marks-international-day-zero-waste) puts food service at **28%** of the total.
 
-## Before the van moves
+![The 2026 global food security report estimates that 645 million people, 7.8% of the population, faced hunger in 2025.](docs/readme/motion/hunger.gif)
 
-![Batch review. Approved food can be reserved for delivery. Recovery-only material follows a separate collection and processing path.](docs/readme/motion/review.gif)
+In **2025**, an estimated **645 million people** faced hunger worldwide, according to [FAO and partners, The State of Food Security and Nutrition in the World 2026](https://www.fao.org/newsroom/detail/sofi-2026--hunger-not-inevitable--fao-says-as-global-hunger-report-shows-progress/).
 
-Every surplus batch starts on hold. A reviewer checks the donor, handling evidence, pickup details and deadlines. They can request more evidence, decline the batch, approve it for dispatch or direct eligible material to recovery.
+Only some surplus can be shared. A shelter may be full. A temperature record may be missing. A driver may cancel ten minutes before pickup. **Which meals can still reach someone?** Follow two fictional services through Nourvia.
 
-An admin can preview a route before reserving portions against the current batch version. A volunteer accepts the assignment and confirms pickup. Each shelter signs for its own allocation. Recovery partners record **collected grams** and **processed grams** separately from delivered meals.
+## Before dinner
 
-![Six role-specific workspaces and example actions](docs/readme/motion/roles.gif)
+A campus kitchen has **200 registrations**. The lead cook has to decide whether to start all 200 portions now.
+
+![A grid of 200 places shows 160 portions in the first batch, capacity for seven extra portions and 33 places outside the plan.](docs/readme/motion/portions.gif)
+
+The kitchen has five comparable dinners on record. In the clear-weather simulation, the model estimates **160 portions**, with a range of **143–177**. Staff can keep ingredients ready for seven more. The difference between registrations and the first batch is **not a measured saving**. After service, staff record what was cooked, served, left over and requested but unavailable.
+
+### NOVA
+
+> **Kitchen lead** — What if I prepare 190 portions?
+
+![NOVA retrieves the saved forecast and compares 190 with the estimate of 160 and upper bound of 177.](docs/readme/motion/nova.gif)
+
+That would put the kitchen **30 above the estimate** and **13 above the upper end of the range**. The comparison leaves the saved plan unchanged. A follow-up about donations can use a separate batch without losing the forecast.
+
+NOVA can show past dinners, explain a stored forecast and answer common food-waste questions in English or Hinglish. For example, try *“Kitchen mein food waste kaise kam karein?”* The backend handles known questions and calculations directly. With Amazon Bedrock enabled, Amazon Nova Lite can interpret other requests. A proposed change expires unless the user confirms it in time.
+
+## After service
+
+Across town, a **different caterer** has 45 packed meals. The reviewer sees the packaging in a photo but cannot find a temperature record. The batch stays on hold.
+
+![A batch starts on hold. Human review determines whether meals can proceed to reservation and receipt or material can follow a separate recovery process.](docs/readme/motion/review.gif)
+
+The donor supplies the missing evidence. The reviewer checks handling, donor verification, pickup details and deadlines. Only after approval can the dispatcher reserve portions. A photo alone cannot establish food safety.
+
+Shelter A has no open demand. Shelter B can accept **30** meals and Shelter C can take **15**. The dispatcher reserves both allocations.
+
+## The driver cancels
+
+![At 20:03 a driver is assigned. The driver cancels at 20:08. A replacement collects at 20:15. Receipts arrive at 20:27 and 20:43.](docs/readme/motion/window.gif)
+
+The first driver’s pickup permission ends with the cancellation. A replacement can still reach both shelters in time. At pickup the van holds **45 meals**. The dashboard shows **zero delivered**.
+
+![A van travels from the kitchen to Shelter B and then Shelter C. The delivered total moves from zero to 30 to 45 as receipts arrive.](docs/readme/motion/journey.gif)
+
+**20:27** — Shelter B confirms 30. The remaining 15 are in transit.<br>
+**20:43** — Shelter C confirms 15. The total reaches 45. A repeated receipt cannot raise it to 60.
+
+The [replay test](apps/web/tests/replay.test.ts) exercises cancellation, reassignment, receipts and a delay after the first stop. Recovery partners separately weigh material collected and processed. Neither weight increases the meal count.
 
 <details>
-<summary>Explore the six workspaces and the Midnight Saffron interface</summary>
+<summary><strong>Follow the six people behind the handoffs</strong></summary>
 
-![Nourvia landing page from the supplied web project](apps/web/public/social.jpg)
+![Six role-specific workspaces from kitchen planning to material processing.](docs/readme/motion/roles.gif)
 
-The public story uses a procedural Three.js network and a fictional city map. The replay lets you switch roles and explore a dinner service without an AWS account.
-
-| Workspace | Decisions and actions |
+| Workspace | Decision |
 | --- | --- |
-| Kitchen | Record actuals, forecast a service, submit surplus and inspect recommendations. |
-| Donor | Document handling, upload evidence and respond to review requests. |
-| Admin | Review eligibility, propose and reserve dispatches, coordinate recovery. |
-| Volunteer | Set carrying capacity, accept offers, confirm pickup and report delays. |
-| Shelter | Specify demand and receiving windows, track trips and confirm allocations. |
-| Recovery | Accept compatible material and record measured collection and processing. |
+| Kitchen | How many portions should we start, and what actually happened? |
+| Donor | Which surplus batch can we document before pickup closes? |
+| Admin | Is the evidence sufficient, and is the proposed route feasible? |
+| Volunteer | Can I carry the load and meet the receiving windows? |
+| Shelter | How many meals do we still need, and how many arrived? |
+| Recovery | What weight did we collect, and how much did we process? |
+
+</details>
+
+## Model evidence
+
+**What changes if the forecast calls for rain?** Keep the menu, date, registrations and service history fixed.
+
+![The five-service browser fixture estimates 160 portions in clear weather and 150 in rain. The respective ranges are 143–177 and 133–167.](docs/readme/motion/weather.gif)
+
+The browser fixture estimates **150** in rain, ten fewer than in clear weather. Both scenarios keep seven portions of reserve capacity. This is a model comparison. It cannot establish what caused attendance to change.
+
+![On 2,457 synthetic test services, mean absolute error was 14.005 portions for the attendance median and 10.516 for Gradient Boosting.](docs/readme/motion/error.gif)
+
+**How to read the result.** On the synthetic holdout, the exported model missed demand by about **10.5 portions per service** on average, compared with **14.0** for the attendance median. That is a **24.91% reduction in mean absolute error**. No real kitchen data was used to train the model or establish a waste reduction claim.
+
+| Forecast path | When it runs |
+| --- | --- |
+| Recorded attendance | Default. Requires at least three earlier comparable services with actuals in the same meal slot. |
+| Gradient Boosting | Explicitly enabled fictional kitchen. Node loads a checksum-verified JSON artifact. The historical fallback remains available. |
+
+<details>
+<summary><strong>Inspect the experiment, alternatives and uncertainty</strong></summary>
+
+Eight simulated kitchens over 730 days produced 17,520 service records. Excluding 1,284 observations where stockouts obscured demand left **16,236 labels**. Demand combines portions served with recorded unmet requests. The chronological split used 11,299 training, 1,669 validation, 811 calibration and 2,457 test examples.
+
+| Estimator | MAE in portions ↓ | WAPE ↓ |
+| --- | ---: | ---: |
+| Attendance median | 14.005 | 8.475% |
+| Linear regression | 12.070 | 7.304% |
+| Ridge | 12.055 | 7.295% |
+| Random Forest | 11.611 | 7.026% |
+| Extra Trees | 12.466 | 7.543% |
+| **Gradient Boosting · exported** | **10.516** | **6.364%** |
+| Histogram Gradient Boosting | 10.186 | 6.164% |
+
+The team selected the lowest validation error among candidates that could be exported to the Node runtime. Histogram Gradient Boosting scored better on the test set but remained a challenger. The nominal 80% interval covered **81.24%** of held-out simulations and **76.76%** in the unseen-kitchen shift test.
+
+[Dataset provenance](docs/ML_DATASETS.md) · [Training metadata](ml/reports/training_metadata.json) · [All scores](ml/reports/model_comparison.csv) · [Interval evaluation](ml/reports/interval_evaluation.json) · [Predictions](ml/reports/test_predictions.csv) · [Evaluation plots](ml/reports/synthetic_evaluation.png) · [Model card](docs/ML_MODEL_CARD.md)
 
 </details>
 
 ## Architecture
 
-![Exploded request stack. Next.js sends requests through API Gateway to Lambda. The workflow uses DynamoDB, private S3, Location, optional Bedrock and a scoped ML provider.](docs/readme/motion/stack.gif)
+![An animated stack traces a browser request through API Gateway and Lambda to DynamoDB. The workflow also uses S3, Location, an optional Bedrock provider and a forecast provider.](docs/readme/motion/stack.gif)
 
-The browser calls a TypeScript API running on Node.js 24 Lambda. Cognito supplies access tokens. The backend checks the active membership, organization, role and service area before reading or changing records.
+**Next.js and Three.js** present the public story and role workspaces. The TypeScript backend runs on **AWS Lambda** behind API Gateway. It checks the Cognito access token, active membership, role, organization and service area. The workflow rechecks permissions and record versions when a proposal is confirmed.
 
-**DynamoDB conditional transactions** protect reservations and receipts. **Amazon Location** supplies travel estimates. **Private S3** stores evidence through presigned uploads. **CloudWatch** captures execution logs. The forecast provider runs inside Lambda.
+| Boundary | What it protects |
+| --- | --- |
+| DynamoDB conditional transactions | Concurrent reservations, receipt retries and stale actions |
+| Private S3 uploads | Short-lived evidence transfers, separate from API bearer credentials |
+| Amazon Location | Travel estimates for dispatch feasibility |
+| NOVA and Bedrock Converse | Optional interpretation and photo observations under backend controls |
+| Forecast provider | Recorded-history forecasts and a separate synthetic ML demonstration |
 
-<details>
-<summary>Inspect the request flow and trust boundaries</summary>
-
-```mermaid
-flowchart TD
-  UI["Next.js workspaces"] --> API["HTTP API Gateway"]
-  API --> AU["Public auth routes in Lambda"]
-  AU --> CO["Amazon Cognito"]
-  CO -.->|JWT verification| API
-  API -->|Protected routes| W["Lambda workflow and scope checks"]
-  API -->|Protected AI routes| N["NOVA supervisor"]
-  N -->|Scoped tools| W
-  N -.->|Optional| B["Bedrock Converse"]
-  W --> DB["DynamoDB ledger"]
-  W --> S["Private S3"]
-  UI -.->|Presigned PUT| S
-  W --> R["Amazon Location"]
-  W --> F["Forecast provider"]
-  F --> H["Historical baseline"]
-  F -.->|Fictional organization only| M["Portable ML model"]
-```
-
-[API contract](backend/openapi.json) · [Route guide](backend/docs/api-routes.md) · [Infrastructure template](backend/aws/production.json)
-
-</details>
-
-## Forecasting
-
-**How many portions should a kitchen prepare for 200 dinner registrations?** The local demo uses five prior services. With clear weather the model estimates 160 portions, with a range of 143–177. The rain scenario gives 150, with a range of 133–167.
-
-![Forecast comparison. Only the two endpoints are model runs. The interval moves from 143–177 to 133–167.](docs/readme/motion/weather.gif)
-
-Both scenarios suggest **seven portions of reserve capacity**. The kitchen can prepare them if needed. The difference between forecasts illustrates model behavior and does not establish that rain caused attendance to change.
-
-**Default operation** uses up to 28 comparable past services in the same slot and requires at least three with recorded actuals. The trained model runs only for an explicitly enabled fictional organization. Its JSON artifact is checksum-verified and runs in Node.js without a Python inference service.
-
-### How the model performed
-
-![Mean absolute error falls from 14.005 to 10.516 portions on 2,457 synthetic test records.](docs/readme/motion/error.gif)
-
-On the synthetic holdout, Gradient Boosting reduced mean absolute error by **24.91%** against the attendance-median baseline. Real kitchen validation is still pending. This experiment measures prediction error, not food saved.
-
-<details>
-<summary>Inspect all six models, the dataset and the trade-offs</summary>
-
-Eight simulated kitchens × 730 days × three daily services produced 17,520 records. The pipeline excluded 1,284 ambiguous observations where stockouts obscured demand. The remaining 16,236 labels use served portions plus reliably measured unmet demand. **Zero real kitchen records were used for training.**
-
-Chronological splits kept training (11,299), validation (1,669), calibration (811) and final testing (2,457) separate. Inputs include registrations, service slot, calendar, weather, menu, events and earlier comparable attendance.
-
-| Estimator | MAE in portions ↓ | WAPE ↓ |
-| --- | ---: | ---: |
-| Existing attendance median | 14.005 | 8.475% |
-| Linear regression | 12.070 | 7.304% |
-| Ridge | 12.055 | 7.295% |
-| Random Forest | 11.611 | 7.026% |
-| Extra Trees | 12.466 | 7.543% |
-| **Gradient Boosting** | **10.516** | **6.364%** |
-| Histogram Gradient Boosting | 10.186 | 6.164% |
-
-Histogram Gradient Boosting scored slightly better. The team selected Gradient Boosting because its portable export could be validated in the existing runtime. The nominal 80% interval covered 81.24% of held-out simulated outcomes and 76.76% under a simulated distribution shift.
-
-![Synthetic evaluation from the training pipeline](ml/reports/synthetic_evaluation.png)
-
-[Provenance](docs/ML_DATASETS.md) · [Training](docs/ML_TRAINING.md) · [Evaluation](docs/ML_EVALUATION.md) · [Model card](docs/ML_MODEL_CARD.md) · [Retraining](docs/ML_RETRAINING.md)
-
-</details>
-
-## NOVA
-
-![Illustrative NOVA exchange. Preparing 190 portions is 30 above the clear-weather estimate and 13 above its upper bound. The saved plan stays unchanged.](docs/readme/motion/nova.gif)
-
-NOVA retrieves the kitchen’s saved forecast, explains its inputs and compares hypothetical quantities. It can compare a forecast with recorded actuals or calculate ingredients when the kitchen supplies measured recipe quantities.
-
-For actions, NOVA prepares an expiring proposal. The owner reviews and confirms it. The backend rechecks permissions, versions and state before committing a change. **Food approval stays with a human reviewer.** A photo alone cannot establish handling conditions or food safety.
-
-The local browser fixture uses the actual backend forecast handler and trained artifact with a mock language-model provider. The optional Amazon Nova Lite integration uses Bedrock Converse. Live Bedrock inference and the full cloud workflow still require owner verification.
-
-[Tool architecture](docs/ai/AI_ARCHITECTURE.md) · [AI routes](docs/ai/AI_API_CONTRACT.md) · [Forecast integration](docs/ML_NOVA_INTEGRATION.md)
+[API contract](backend/openapi.json) · [Routes](backend/docs/api-routes.md) · [NOVA design](docs/ai/AI_ARCHITECTURE.md) · [ML integration](docs/ML_NOVA_INTEGRATION.md) · [Infrastructure](backend/aws/production.json)
 
 ## Run locally
 
-Use Node.js 24 LTS. From the repository root, start the fictional web replay.
+Use Node.js 24 and npm. Start from the repository root with the web configuration in mock mode.
 
-```powershell
-Set-Location apps/web
-npm.cmd ci
-npm.cmd run dev
+```sh
+cd apps/web
+npm ci
+npm run dev
 ```
 
-Open [127.0.0.1:3000](http://127.0.0.1:3000), launch the demo and choose a role. The supplied mock configuration needs no AWS credentials. Use `npm` on macOS or Linux.
+Open [the local website](http://127.0.0.1:3000), select **Launch Interactive Demo** and choose a role. Use **How it works** to explore portion planning, evidence and shelter allocation. The public walkthrough uses illustrative numbers. For the trained model, run the separate fixture below.
 
-For the packaged model, run this from the repository root.
+<details>
+<summary><strong>Run the trained model and the browser replay</strong></summary>
 
-```powershell
+From the repository root, try the packaged model without retraining.
+
+```sh
 node ml/predict_demo.mjs 2026-02-01 200 clear
 node ml/predict_demo.mjs 2026-02-01 200 rain
 ```
 
-## Engineering guide
+The CLI fixture has **three** past dinners. It returns 160 for clear weather and 151 for rain. The **five**-dinner browser fixture used in the story returns 160 and 150.
 
-The [recorded regression run](ml/reports/REGRESSION_VERIFICATION.md) reports **197 passing tests** across the backend (122), frontend (68) and Python ML suite (7). Browser checks and packaging are documented separately.
-
-<details>
-<summary>Local NOVA API and PowerShell example</summary>
-
-In a separate terminal, run these commands from the repository root.
+On Windows, install Python 3.11+ and Chrome or Edge. The first script installs dependencies, tests the Node projects and builds the static site. The second opens the fictional kitchen.
 
 ```powershell
-cd backend
-npm.cmd ci
-npm.cmd test
-npm.cmd run build:lambda
-npm.cmd run ai:local
-```
-
-The mock API binds `127.0.0.1:8787`, accepts fictional CLI identities and does not connect to the deployed database.
-
-```powershell
-$headers = @{
-  "X-Demo-Role" = "kitchen"
-  "Idempotency-Key" = [guid]::NewGuid().ToString()
-}
-$body = @{
-  message = "Forecast 200 registrations"
-  draft = @{
-    serviceDate = "2026-02-01"
-    slot = "dinner"
-    registered = 200
-    menu = @("rice", "dal")
-  }
-} | ConvertTo-Json -Depth 8
-Invoke-RestMethod -Uri "http://127.0.0.1:8787/ai/chat" -Method POST -ContentType "application/json" -Headers $headers -Body $body
-```
-
-The local identity header is **not** production authentication. See [AI_SETUP](docs/ai/AI_SETUP.md).
-
-</details>
-
-<details>
-<summary>Build and run the isolated browser demo</summary>
-
-Run from the repository root.
-
-```powershell
-node ml/predict_demo.mjs 2026-02-01 200 clear
 powershell -ExecutionPolicy Bypass -File ml/run_tests.ps1
 powershell -ExecutionPolicy Bypass -File ml/run_browser_demo.ps1
 ```
 
-The browser script requires the static export and dependencies built by `run_tests.ps1`. It runs the real backend handler and artifact against an isolated fictional fixture. If Chrome/Edge is not discovered, set `$env:CHROME` to its executable path. Close the browser to exit. No AWS credentials are used.
+Open NOVA and try **Show my past dinner services**, **Explain this forecast** and **What if I prepare 190 portions?** Close the browser to end the session.
 
 </details>
 
 <details>
-<summary>Reproduce training and run Python tests</summary>
+<summary><strong>Test NOVA with local records or opt into Bedrock</strong></summary>
 
-Run from the repository root in an isolated Python environment.
+With backend dependencies installed, start the local API from the root.
+
+```sh
+cd backend
+npm run ai:local
+```
+
+In a second terminal, from the repository root, run the following check. Enter `YES` to confirm the fictional forecast.
+
+```sh
+cd backend
+node scripts/check-local-nova.mjs
+```
+
+The runner binds to loopback and uses in-memory fictional identities. Its demo headers belong only to this fixture.
+
+For an optional live test, set an authorized AWS profile in the PowerShell session and run from the repository root after building the browser fixture. Manual model questions can incur charges. Use fictional data.
+
+```powershell
+$env:AWS_PROFILE = "your-test-profile"
+$env:AWS_REGION = "eu-north-1"
+$env:NOURVIA_BEDROCK_MODEL_ID = "eu.amazon.nova-lite-v1:0"
+powershell -ExecutionPolicy Bypass -File ml/run_browser_demo.ps1 -Bedrock
+```
+
+Live Nova Lite inference was exercised locally with a test account. Production access depends on the deployed backend’s AWS account and execution role. Hosting the web export does not transfer model permissions.
+
+[Setup](docs/ai/AI_SETUP.md) · [API examples](docs/ai/AI_API_CONTRACT.md) · [Deployment](docs/ai/AI_DEPLOYMENT.md)
+
+</details>
+
+## Engineering guide
+
+The Android client includes a native API bridge and an interactive demo. Use the Android build guide in the checkout for device setup. The commands above run the web client.
+
+<details>
+<summary><strong>Test and reproduce the model</strong></summary>
+
+Use Python 3.11+ in an isolated environment. Run training in a clean checkout because it regenerates artifacts and reports.
 
 ```powershell
 py -3 -m venv .venv
@@ -211,51 +214,52 @@ py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m unittest discover -s ml -p test_ml.py
 ```
 
-Review the metrics and artifact checksum before explicitly syncing to the backend with `python ml/sync_artifact.py` in the same environment. `ml/retrain.py` supports separate challenger training with authorized canonical service records; do not commit private data. See [ML setup](ml/README.md), [training](docs/ML_TRAINING.md) and [retraining](docs/ML_RETRAINING.md).
+Review metrics and the SHA-256 digest before syncing the exported model to the backend. Preserve both model files byte for byte across operating systems. Keep authorized private training data out of version control.
+
+[Training](docs/ML_TRAINING.md) · [Retraining](docs/ML_RETRAINING.md) · [Test record](ml/reports/REGRESSION_VERIFICATION.md) · [Browser fixture](apps/web/tests/ml-browser.mjs)
 
 </details>
 
 <details>
-<summary>Partner registration, sign-in and API routes</summary>
+<summary><strong>Partner access and API conventions</strong></summary>
 
-- `/partner-access/` provides API sign-in; `/register/` supports partner registration and six-digit email confirmation. Public registration excludes admin (operator-provisioned). Temporary-password changes and configured software MFA use the challenge endpoint.
-- Protected requests use the **Cognito access token**, not an ID token. Membership, group/role, organization, service area and resource state are checked by the server. Active token stays in browser memory; hard reload requires sign-in.
-- Protected writes use JSON and required `Idempotency-Key`. For an uncertain retry, reuse the same key, URL and serialized body. On version conflict reload current state.
-- Public auth routes do not require a bearer token or idempotency key in the supplied contract.
-- Evidence uses a presigned raw PUT to private S3; the Nourvia bearer token is never sent to S3. API failures never silently fall back to fictional records.
+Partners register at `/register/`, confirm a six-digit email code and sign in at `/partner-access/`. Administrators are provisioned separately. The challenge route handles temporary passwords and configured software MFA.
 
-Selected routes:
+- Send the Cognito access token as a bearer token on protected routes, including `GET /health`.
+- Send JSON and an idempotency key where required. For an uncertain retry, keep the key, URL and body identical. On a version conflict, reload the record.
+- Upload raw evidence to the presigned S3 URL with the matching content type. Keep the API bearer token out of the storage request.
+- Use the assigned service area. API errors include a request ID when available.
 
-| Area | Method / path |
+| Purpose | Routes |
 | --- | --- |
-| Public identity | `POST /auth/register`, `POST /auth/register/confirm`, `POST /auth/login`, `POST /auth/challenge` |
-| Health / dashboard | `GET /health`, `GET /operations`, `GET /impact` |
-| Service / prediction | `GET /services`, `POST /services`, `POST /forecasts` |
-| Donation / review | `GET /batches`, `POST /batches`, `POST /uploads`, `POST /batches/{id}/evidence`, `POST /batches/{id}/reviews` |
-| Demand / dispatch | `POST /requests`, `PATCH /requests/{id}`, `POST /plans`, `POST /reservations` |
-| Volunteer / receipt | `PUT /volunteers/me/availability`, `GET /trips/{id}`, `POST /trips/{id}/{action}`, `POST /receipts` |
-| Recovery | `POST /recovery`, `GET /recovery/{id}`, `POST /recovery/{id}/{action}` |
-| NOVA | `POST /ai/chat`, `POST /ai/screen`, `POST /ai/proposals/{id}/confirm` |
+| Identity | `POST /auth/register`, `/auth/register/confirm`, `/auth/login`, `/auth/challenge` |
+| Kitchen | `GET /services`, `POST /services`, `POST /forecasts` |
+| Dispatch | `POST /plans`, `POST /reservations`, `POST /trips/{id}/{action}` |
+| Confirmation | `POST /receipts`, `GET /impact` |
+| Assistant | `POST /ai/chat`, `POST /ai/screen`, `POST /ai/proposals/{id}/confirm` |
 
-See the canonical [OpenAPI contract](backend/openapi.json) and [API routes](backend/docs/api-routes.md) for permitted roles, schemas, status codes and action values. Backend errors include `code`, `message` and `requestId`.
+The [OpenAPI document](backend/openapi.json) defines all request schemas and role restrictions.
 
 </details>
 
 <details>
-<summary>AWS deployment and rollback</summary>
+<summary><strong>Configure an API deployment</strong></summary>
 
-The backend owner manages the existing CloudFormation stack, IAM permissions and frontend hosting. Consult [AWS setup](backend/AWS-SETUP.md), [AI deployment](docs/ai/AI_DEPLOYMENT.md) and [ML deployment](docs/ML_DEPLOYMENT.md) before changing live resources. The active template is [backend/aws/production.json](backend/aws/production.json).
+1. Review the existing stack, region, execution role, allowed frontend origin and budget. Check the proposed infrastructure changes before deployment.
+2. Build the static export with `npm run build` in `apps/web`. Serve the contents of `out/` at the site root. Configure the public `config.json` with API mode, the stack endpoint without `/docs`, and the intended NOVA setting. Keep credentials out of this file.
+3. Verify the frontend origin for API requests and evidence uploads. Check sign-in, protected health, authorized role views, review decisions, reservations and duplicate receipts.
+4. Verify Bedrock separately if enabled. Keep the synthetic model restricted to an explicitly configured fictional organization. Revert the reviewed release or disable optional modes if checks fail.
 
-1. Verify the AWS account, stack, region, execution role, frontend origin, permissions and budget; review the changeset. Do not create duplicate production stacks.
-2. Package and deploy through the maintained deployment script. NOVA is disabled by default; `-NovaMode mock` enables deterministic tools and `-NovaMode bedrock` enables configured optional Bedrock calls. Verify model/profile access and IAM.
-3. Configure the web app using `apps/web/config.example.json` with `mode: "api"`, API URL from the stack's **Endpoint** output (without `/docs`) and `novaEnabled: true` only when enabled on the backend. Keep credentials out of public config. Build and release `out/` with correct CORS and non-stale config.
-4. The cloud uses the recorded-history forecast by default. Only for a dedicated, explicitly approved fictional sandbox kitchen set both `NOURVIA_ML_DEMO=true` and `NOURVIA_ML_DEMO_ORG=<exact-fictional-org-id>`. The current template does not set these flags; preserve them through a reviewed sandbox update only. Never enable the synthetic model for real partners.
-5. Verify authenticated health, six roles, email confirmation/challenges, S3 uploads, review, allocation, pickup, receipt, recovery and duplicate/stale actions. Verify live Bedrock with authorized examples, monitor CloudWatch and cost. Roll back by disabling optional NOVA/ML modes or reverting the reviewed release.
-
-**Cloud status:** Earlier project documentation recorded an authentication and empty admin view smoke test of `nourvia-prod` in `eu-north-1`. This archive does not establish that the latest ML/NOVA code has been deployed or that the entire live workflow passed.
+[Web configuration](docs/frontend/FRONTEND_INTEGRATION.md) · [AWS setup](backend/AWS-SETUP.md) · [ML deployment](docs/ML_DEPLOYMENT.md) · [Release notes](CHANGELOG.md)
 
 </details>
 
-Windows browser checks require Python 3.11+, PowerShell and Chrome or Edge. The build script runs the Node suites. Run the Python tests separately.
+## Sources
 
-[Web integration](docs/frontend/FRONTEND_INTEGRATION.md) · [Backend](backend/README.md) · [ML setup](ml/README.md) · [Release notes](CHANGELOG.md)
+Global figures checked against publications available in December 2026.
+
+- [UN Statistics Division · Sustainable Development Goals Report 2026, Goal 12](https://unstats.un.org/sdgs/report/2026/goal-12/) — the 2022 estimate and 19% share.
+- [UN Environment Programme · International Day of Zero Waste, March 2026](https://www.unep.org/en/news-and-stories/press-release/food-waste-focus-world-marks-international-day-zero-waste) — household, food service and retail shares. [Measurement scope](https://www.unep.org/en/news-and-stories/press-release/world-squanders-over-1-billion-meals-day-un-report) includes inedible parts.
+- [FAO · The State of Food Security and Nutrition in the World 2026](https://www.fao.org/newsroom/detail/sofi-2026--hunger-not-inevitable--fao-says-as-global-hunger-report-shows-progress/) — the 2025 estimate of hunger prevalence.
+
+The kitchen scenarios are demonstrations. The global estimates describe different populations and years. They cannot tell us how many meals this project has saved.
