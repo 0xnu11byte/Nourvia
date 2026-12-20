@@ -43,7 +43,7 @@ Start with the [public demo](https://nourvia-web.amplify.app/demo/) or follow th
 **Try one decision yourself.** Choose Kitchen, open NOVA and select **Help plan 200 dinner registrations**. Inspect the proposal, then choose **Discard**. You can review a suggestion without committing it.
 
 <details>
-<summary><strong>See the website and role picker</strong></summary>
+<summary><kbd><strong>🌐 See the website and role picker</strong></kbd></summary>
 
 ![The Nourvia homepage connects kitchens, volunteers and shelters on a miniature city map.](docs/readme/screens/homepage.jpg)
 
