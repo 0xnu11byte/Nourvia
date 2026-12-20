@@ -120,3 +120,48 @@ export function seed(): State {
     },
   };
 }
+
+// Fictional completed operations and pending reviews for the interactive demo.
+// Keep seed() as the clean baseline for deterministic workflow tests.
+export function seedShowcase(): State {
+  const s = seed();
+  const deliveries = [
+    { req: "A", qty: 20, at: -155, donor: "Riverside Catering" },
+    { req: "B", qty: 20, at: -115, donor: "Central Campus Kitchen" },
+    { req: "B", qty: 20, at: -65, donor: "Riverside Catering" },
+  ];
+  deliveries.forEach((d, i) => {
+    const id = `H${i + 1}`, tripId = `HT${i + 1}`, allocation = `${tripId}-${d.req}`;
+    s.batches.push({ ...record(id, d.at - 35), ...sample, qty: d.qty,
+      cookedAt: time(d.at - 55), location: d.donor,
+      org: d.donor === "Central Campus Kitchen" ? "Hostel" : "Caterer",
+      available: 0, reserved: 0, state: "Delivered", cutoffAt: d.at - 15, useBy: d.at + 25 });
+    s.reviews.push({ batch: id, reviewerSub: "admin", decision: "Approved",
+      reason: "Simulated handling and packaging records reviewed", missing: [], useBy: d.at + 25, at: iso(d.at - 30) });
+    s.alloc.push({ ...record(allocation, d.at - 25), batch: id, req: d.req, qty: d.qty,
+      state: "Delivered", tripId, driverSub: i === 1 ? "V2" : "V1", claimUntil: d.at - 20,
+      cutoffAt: d.at - 15, custodyAt: iso(d.at - 18), accepted: true, eta: d.at });
+    s.receipts.push({ allocation, accepted: d.qty, recipientSub: d.req,
+      eventId: `E-${allocation}`, confirmedAt: iso(d.at), proofRef: `P-${allocation}` });
+    s.events.push({ time: d.at, actor: d.req, tool: "Receipt", result: `${d.qty} meals confirmed · ${tripId}` },
+      { time: d.at - 30, actor: "Screening", tool: "Review", result: `#${id} · Approved after simulated handling review` });
+  });
+  for (const [i, weight] of [10, 14].entries()) {
+    const at = -100 + i * 50, id = `HR${i + 1}`;
+    s.archived.push({ ...record(id, at - 45), batch: `ORGANIC-${i + 1}`, facility: "Facility",
+      material: "Vegetable scraps", weightKg: weight, collectedGrams: weight * 1000,
+      processedGrams: weight * 1000, state: "Processed", collectedAt: iso(at - 30),
+      receivedAt: iso(at - 15), processedAt: iso(at), proofRef: `P-${id}` });
+    s.events.push({ time: at, actor: "recovery", tool: "Processed", result: `${weight} kg organic material processed · ${id}` });
+  }
+  s.batches.unshift(
+    { ...record("HOLD-1", -12), ...sample, qty: 12, org: "Caterer", available: 12, reserved: 0,
+      state: "HOLD", cookedAt: "19:00", handling: "Simulated log: holding temperature not recorded; verify before redistribution", manual: true },
+    { ...record("HOLD-2", -5), ...sample, qty: 18, org: "Caterer", available: 18, reserved: 0,
+      state: "HOLD", cookedAt: "19:20", handling: "Simulated log: sealed portions; transport temperature record pending", manual: true },
+  );
+  s.events.push({ time: -12, actor: "Screening", tool: "Review pending", result: "#HOLD-1 · 12 meals held for missing temperature log" },
+    { time: -5, actor: "Screening", tool: "Review pending", result: "#HOLD-2 · 18 meals held for transport evidence" });
+  s.events.sort((a, b) => b.time - a.time);
+  return s;
+}

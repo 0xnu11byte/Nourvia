@@ -8,7 +8,7 @@ import {
   useRef,
   ReactNode,
 } from "react";
-import { seed } from "@/lib/fixtures";
+import { seedShowcase } from "@/lib/fixtures";
 import { api, Command } from "@/lib/api";
 import type { Role, State } from "@/lib/types";
 import {
@@ -42,7 +42,7 @@ type Demo = {
 const Context = createContext<Demo>(null!);
 export const useDemo = () => useContext(Context);
 export function Provider({ children }: { children: ReactNode }) {
-  const [s, set] = useState(seed),
+  const [s, set] = useState(seedShowcase),
     [busy, wait] = useState(false),
     [offline, simulate] = useState(false),
     [down, network] = useState(false),
@@ -95,7 +95,7 @@ export function Provider({ children }: { children: ReactNode }) {
           if (confirm("Clear the entire demo and return to 20:00?")) {
             s.batches.forEach((b) => URL.revokeObjectURL(b.evidenceKey));
             api.reset();
-            set(seed());
+            set(seedShowcase());
             restart(key + 1);
             alert("Replay reset");
           }
