@@ -6,9 +6,18 @@
 
 Nourvia helps kitchens estimate demand, connects donors with shelters that still need meals, and tracks each handoff until the receiving team confirms what arrived.
 
-**[Launch the interactive demo](https://nourvia-web.amplify.app/demo/)** · [Visit the website](https://nourvia-web.amplify.app/) · [Android release](https://github.com/0xnu11byte/Nourvia/releases/tag/v0.2.0) · [Still edition](docs/readme/README.md)
+[![Interactive Demo](https://img.shields.io/badge/Launch-Interactive_Demo-0D9488?logo=rocket&logoColor=white)](https://nourvia-web.amplify.app/demo/)
+[![Website](https://img.shields.io/badge/Visit-Website-2563EB?logo=googlechrome&logoColor=white)](https://nourvia-web.amplify.app/)
+[![Android Release](https://img.shields.io/badge/Android-v0.2.0-3DDC84?logo=android&logoColor=white)](https://github.com/0xnu11byte/Nourvia/releases/tag/v0.2.0)
+[![Still Edition](https://img.shields.io/badge/Readme-Still_Edition-64748B)](https://github.com/0xnu11byte/Nourvia/blob/main/docs/readme/README.md)
 
-[90-second tour](#the-90-second-tour) · [Screen walkthrough](docs/readme/screens/README.md) · [Failure tests](#when-plans-change) · [Model evidence](#model-evidence) · [Architecture](#architecture) · [Run locally](#run-locally) · [AGPL-3.0](LICENSE)
+[![90-second Tour](https://img.shields.io/badge/Tour-90_Seconds-7C3AED)](https://github.com/0xnu11byte/Nourvia/blob/main/README.md#the-90-second-tour)
+[![Screen Walkthrough](https://img.shields.io/badge/Screen-Walkthrough-0891B2)](https://github.com/0xnu11byte/Nourvia/blob/main/docs/readme/screens/README.md)
+[![Failure Tests](https://img.shields.io/badge/Failure-Tests-EA580C)](https://github.com/0xnu11byte/Nourvia/blob/main/README.md#when-plans-change)
+[![Model Evidence](https://img.shields.io/badge/Model-Evidence-9333EA)](https://github.com/0xnu11byte/Nourvia/blob/main/README.md#model-evidence)
+[![Architecture](https://img.shields.io/badge/System-Architecture-475569)](https://github.com/0xnu11byte/Nourvia/blob/main/README.md#architecture)
+[![Run Locally](https://img.shields.io/badge/Run-Locally-181717?logo=github&logoColor=white)](https://github.com/0xnu11byte/Nourvia/blob/main/README.md#run-locally)
+[![License](https://img.shields.io/badge/License-AGPL--3.0-blue)](https://github.com/0xnu11byte/Nourvia/blob/main/LICENSE)
 
 **Imagine a kitchen at 7:30 p.m.** The cook prepared 200 dinners. Only 160 people came. Across town, a shelter coordinator is still waiting for a call. By the time the two teams connect, the last driver has left.
 
