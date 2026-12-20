@@ -2,84 +2,235 @@
 
 # Nourvia
 
-**A kitchen needs to know how much to cook. A shelter needs to know what will arrive, and when.** Nourvia helps both teams make those decisions while there is still time to act.
+**Dinner starts with a headcount. It ends when someone confirms the meals arrived.**
 
-[![Demo video](https://img.shields.io/badge/demo-video-ff0000?logo=youtube&logoColor=white)](https://youtu.be/)
-[![Live web app](https://img.shields.io/badge/live-web%20app-0b7a6f)](https://nourvia-web.amplify.app/)
-[![Android APK](https://img.shields.io/badge/Android-APK-3ddc84?logo=android&logoColor=white)](https://github.com/0xnu11byte/Nourvia/releases/tag/v0.2.0)
-[![Licence: AGPL-3.0](https://img.shields.io/badge/licence-AGPL--3.0-blue)](https://github.com/0xnu11byte/Nourvia/blob/main/LICENSE)
-[![Built on AWS](https://img.shields.io/badge/built%20on-AWS-ff9900?logo=amazonwebservices&logoColor=white)](https://github.com/0xnu11byte/Nourvia/tree/main#architecture)
+Nourvia helps kitchens estimate demand, connects donors with shelters that still need meals, and tracks each handoff until the receiving team confirms what arrived.
+
+**[Launch the interactive demo](https://nourvia-web.amplify.app/demo/)** · [Visit the website](https://nourvia-web.amplify.app/) · [Android release](https://github.com/0xnu11byte/Nourvia/releases/tag/v0.2.0) · [Still edition](docs/readme/README.md)
+
+[90-second tour](#the-90-second-tour) · [Screen walkthrough](docs/readme/screens/README.md) · [Failure tests](#when-plans-change) · [Model evidence](#model-evidence) · [Architecture](#architecture) · [Run locally](#run-locally) · [AGPL-3.0](LICENSE)
+
+**Imagine a kitchen at 7:30 p.m.** The cook prepared 200 dinners. Only 160 people came. Across town, a shelter coordinator is still waiting for a call. By the time the two teams connect, the last driver has left.
+
+![A fictional kitchen prepared 200 meals. Forty went unserved while a shelter waited for a call.](docs/readme/motion/dinner.gif)
+
+*An illustrative scenario.* Could the cook have started with a smaller batch? Could a dispatcher have found a driver while the shelter was still open?
+
+## The 90-second tour
+
+Start with the [public demo](https://nourvia-web.amplify.app/demo/) or follow these screenshots for a quick read. The full interactive replay takes longer. Everything in River District is fictional.
+
+![The six roles estimate attendance, offer surplus, allocate meals, reassign a driver, confirm receipts and process scraps.](docs/readme/motion/tour.gif)
+
+| Quick read | What to look for |
+| --- | --- |
+| 0–15s · [Kitchen](docs/readme/screens/README.md#plan) | Would you start all 200 meals if only 172 diners were expected? |
+| 15–30s · [Donor](docs/readme/screens/README.md#offer) | A separate caterer has 45 meals ready. Who checks the evidence? |
+| 30–45s · [Admin](docs/readme/screens/README.md#review) | Why does Shelter A get zero even though it has space? |
+| 45–60s · [Volunteer](docs/readme/screens/README.md#reassign) | Cancel the first trip. Can the original driver still pick up? |
+| 60–75s · [Shelter](docs/readme/screens/README.md#receive) | Watch the total rise from 60 to 90 to 105 as receipts arrive. |
+| 75–90s · [Recovery](docs/readme/screens/README.md#recover) | Process 8 kg of scraps. The meal count stays at 105. |
+
+**Try one decision yourself.** Choose Kitchen, open NOVA and select **Help plan 200 dinner registrations**. Inspect the proposal, then choose **Discard**. You can review a suggestion without committing it.
+
+<details>
+<summary><strong>See the website and role picker</strong></summary>
+
+![The Nourvia homepage connects kitchens, volunteers and shelters on a miniature city map.](docs/readme/screens/homepage.jpg)
+
+![Six workspaces share one fictional replay in this browser tab.](docs/readme/screens/workspaces.jpg)
+
+</details>
 
 ## Where food goes to waste
 
 ![Global food waste in 2022 totalled an estimated 1.05 billion tonnes. Households accounted for 60%, food service 28% and retail 12%.](docs/readme/motion/share.gif)
 
-**Nearly one fifth of the food available to consumers went to waste.** The [2026 UN Sustainable Development Goals Report](https://unstats.un.org/sdgs/report/2026/goal-12/) uses **2022** as the reference year for that global estimate. The total includes inedible parts. [UNEP’s March 2026 update](https://www.unep.org/en/news-and-stories/press-release/food-waste-focus-world-marks-international-day-zero-waste) puts food service at **28%** of the total.
+The [UN’s 2026 report](https://unstats.un.org/sdgs/report/2026/goal-12/) puts global consumer-level food waste at **1.05 billion tonnes in 2022**, about 19% of food available to consumers. That includes inedible parts. [UNEP](https://www.unep.org/en/news-and-stories/press-release/food-waste-focus-world-marks-international-day-zero-waste) attributes **28%** of the total to food service.
 
 ![The 2026 global food security report estimates that 645 million people, 7.8% of the population, faced hunger in 2025.](docs/readme/motion/hunger.gif)
 
-In **2025**, an estimated **645 million people** faced hunger worldwide, according to [FAO and partners, The State of Food Security and Nutrition in the World 2026](https://www.fao.org/newsroom/detail/sofi-2026--hunger-not-inevitable--fao-says-as-global-hunger-report-shows-progress/).
+[FAO and partners](https://www.fao.org/newsroom/detail/sofi-2026--hunger-not-inevitable--fao-says-as-global-hunger-report-shows-progress/) estimate that **645 million people faced hunger in 2025**. These figures measure different things. Even a perfectly packed meal needs a willing recipient, documented handling and a driver who can arrive in time.
 
-Only some surplus can be shared. A shelter may be full. A temperature record may be missing. A driver may cancel ten minutes before pickup. **Which meals can still reach someone?** Follow two fictional services through Nourvia.
+Nourvia gives teams two chances to act. **Before service**, a kitchen can adjust how much it cooks. **After service**, a donor can offer eligible surplus while a shelter still has time to receive it.
 
-## Before dinner
+### What changes with Nourvia?
 
-A campus kitchen has **200 registrations**. The lead cook has to decide whether to start all 200 portions now.
+![Compare cooking from registrations with attendance estimates, phone calls with open requests, pickup with receipts, and mixed totals with separate weights.](docs/readme/motion/coordination.gif)
 
-![A grid of 200 places shows 160 portions in the first batch, capacity for seven extra portions and 33 places outside the plan.](docs/readme/motion/portions.gif)
+A shelter can have room for 80 meals and need none. A volunteer can have 45 meals in the van and have delivered none. Nourvia tracks **open demand, custody and confirmed receipts** separately so each team can act on the right number.
 
-The kitchen has five comparable dinners on record. In the clear-weather simulation, the model estimates **160 portions**, with a range of **143–177**. Staff can keep ingredients ready for seven more. The difference between registrations and the first batch is **not a measured saving**. After service, staff record what was cooked, served, left over and requested but unavailable.
+## One evening in River District
 
-### NOVA
-
-> **Kitchen lead** — What if I prepare 190 portions?
-
-![NOVA retrieves the saved forecast and compares 190 with the estimate of 160 and upper bound of 177.](docs/readme/motion/nova.gif)
-
-That would put the kitchen **30 above the estimate** and **13 above the upper end of the range**. The comparison leaves the saved plan unchanged. A follow-up about donations can use a separate batch without losing the forecast.
-
-NOVA can show past dinners, explain a stored forecast and answer common food-waste questions in English or Hinglish. For example, try *“Kitchen mein food waste kaise kam karein?”* The backend handles known questions and calculations directly. With Amazon Bedrock enabled, Amazon Nova Lite can interpret other requests. A proposed change expires unless the user confirms it in time.
-
-## After service
-
-Across town, a **different caterer** has 45 packed meals. The reviewer sees the packaging in a photo but cannot find a temperature record. The batch stays on hold.
-
-![A batch starts on hold. Human review determines whether meals can proceed to reservation and receipt or material can follow a separate recovery process.](docs/readme/motion/review.gif)
-
-The donor supplies the missing evidence. The reviewer checks handling, donor verification, pickup details and deadlines. Only after approval can the dispatcher reserve portions. A photo alone cannot establish food safety.
-
-Shelter A has no open demand. Shelter B can accept **30** meals and Shelter C can take **15**. The dispatcher reserves both allocations.
-
-## The driver cancels
-
-![At 20:03 a driver is assigned. The driver cancels at 20:08. A replacement collects at 20:15. Receipts arrive at 20:27 and 20:43.](docs/readme/motion/window.gif)
-
-The first driver’s pickup permission ends with the cancellation. A replacement can still reach both shelters in time. At pickup the van holds **45 meals**. The dashboard shows **zero delivered**.
-
-![A van travels from the kitchen to Shelter B and then Shelter C. The delivered total moves from zero to 30 to 45 as receipts arrive.](docs/readme/motion/journey.gif)
-
-**20:27** — Shelter B confirms 30. The remaining 15 are in transit.<br>
-**20:43** — Shelter C confirms 15. The total reaches 45. A repeated receipt cannot raise it to 60.
-
-The [replay test](apps/web/tests/replay.test.ts) exercises cancellation, reassignment, receipts and a delay after the first stop. Recovery partners separately weigh material collected and processed. Neither weight increases the meal count.
+[Open the demo](https://nourvia-web.amplify.app/demo/) and switch roles in **one tab**. No account is required. The screenshots below come from the public web demo. Its records, routes and clock are fictional. Use **Reset** to replay the example.
 
 <details>
-<summary><strong>Follow the six people behind the handoffs</strong></summary>
+<summary><strong>Meet the six teams and choose a workspace</strong></summary>
 
 ![Six role-specific workspaces from kitchen planning to material processing.](docs/readme/motion/roles.gif)
 
-| Workspace | Decision |
+| Team | Decision |
 | --- | --- |
-| Kitchen | How many portions should we start, and what actually happened? |
-| Donor | Which surplus batch can we document before pickup closes? |
-| Admin | Is the evidence sufficient, and is the proposed route feasible? |
-| Volunteer | Can I carry the load and meet the receiving windows? |
-| Shelter | How many meals do we still need, and how many arrived? |
-| Recovery | What weight did we collect, and how much did we process? |
+| Kitchen | How much should we cook first? |
+| Donor | What handling evidence can we supply? |
+| Admin | Which offers and routes can we approve? |
+| Volunteer | Can we complete this trip on time? |
+| Shelter | How much did we actually receive? |
+| Recovery | What weight did we process? |
 
 </details>
 
+### 01 · Would you cook all 200 portions?
+
+Choose **Kitchen → Estimate demand**. Central Campus Kitchen has 200 registrations. The demo expects **172 diners** and shows a range of **162–182**. The cook can start with 172 portions and keep ingredients ready for eight more. That makes 180 portions of planned capacity.
+
+![Dinner planning shows 200 registrations, 172 expected diners and eight extra portions of capacity.](docs/readme/screens/demand.jpg)
+
+**What actually went to waste?** We cannot tell from registrations. After dinner, the kitchen records how many portions it cooked, served and had left, plus any demand it could not meet.
+
+<details>
+<summary><strong>Ask NOVA to prepare a plan</strong></summary>
+
+Open **NOVA → Help plan 200 dinner registrations**. Check the date, menu and headcount before choosing **Confirm action** or **Discard**. You can leave the proposal unconfirmed and continue the tour.
+
+![NOVA shows the date, menu and registrations for review, with Confirm action and Discard controls.](docs/readme/screens/nova.jpg)
+
+</details>
+
+### 02 · A different kitchen has 45 packed meals
+
+Riverside Catering offers 45 vegetarian meals. These come from a **separate donor**. Choose **Donor → Use demo QR → Submit for review** to see what travels with the offer.
+
+![Riverside Catering checks a preview of 45 packed vegetarian meals before submitting the batch.](docs/readme/screens/donor.jpg)
+
+**Admin** checks the handling record, packaging, pickup cutoff and receiving deadline. A photo alone cannot establish food safety. In this replay, batch **#50** has the required evidence. Two older batches stay on hold.
+
+<details>
+<summary><strong>See what the reviewer checks before dispatch</strong></summary>
+
+![An administrator checks handling records, a pickup cutoff and the partner deadline for batch 50.](docs/readme/screens/review.jpg)
+
+![A batch starts on hold. Human review determines whether meals can proceed to reservation and receipt or material can follow a separate recovery process.](docs/readme/motion/review.gif)
+
+The animation illustrates possible review outcomes. A held batch needs a human decision before it can move forward.
+
+</details>
+
+### 03 · The first driver cancels
+
+Shelter A has room for 80 meals, but its request is already full. B still needs **30 meals** and C needs **15**. The dispatcher offers the route to Volunteer 1. Five minutes later the driver reports a breakdown.
+
+![At 20:03 a driver is assigned. The driver cancels at 20:08. A replacement collects at 20:15. Receipts arrive at 20:27 and 20:43.](docs/readme/motion/window.gif)
+
+The first pickup permission is revoked. **Admin** rechecks the route and assigns Volunteer 2. At **20:15**, all 45 meals are in the vehicle. Neither shelter has confirmed a delivery yet.
+
+![Volunteer 2 carries 45 meals on the way to Shelter B at 20:15.](docs/readme/screens/pickup.jpg)
+
+<details>
+<summary><strong>Inspect the original route and the revoked pickup</strong></summary>
+
+![The proposed route assigns 30 meals to B and 15 to C. A has no open demand.](docs/readme/screens/routing.jpg)
+
+![Volunteer 1 has no active route and sees that pickup is blocked after cancellation.](docs/readme/screens/cancellation.jpg)
+
+</details>
+
+### 04 · Count each handoff once
+
+![A van travels from the kitchen to Shelter B and then Shelter C. The delivered total moves from zero to 30 to 45 as receipts arrive.](docs/readme/motion/journey.gif)
+
+The animation follows **this batch alone**. The dashboard already contains 60 delivered meals across three earlier receipts. Watch the totals as each shelter confirms its own delivery.
+
+| Demo clock | Event | Delivered from this batch | All meals delivered | Receipts |
+| --- | --- | ---: | ---: | ---: |
+| 20:15 | Volunteer 2 picks up | 0 | 60 | 3 |
+| 20:27 | Shelter B confirms 30 | 30 | 90 | 4 |
+| 20:43 | Shelter C confirms 15 | 45 | 105 | 5 |
+
+![Shelter C confirms receipt of the remaining 15 meals at 20:43.](docs/readme/screens/shelter-c.jpg)
+
+*Shelter C closes its request with 15 meals. A repeated confirmation cannot add those meals again.*
+
+<details>
+<summary><strong>Compare the dashboard after each stop</strong></summary>
+
+**20:27 · The trip is still open.** B has its meals and 15 remain in transit.
+
+![The operations center counts 90 delivered meals and four receipts with the trip still in transit.](docs/readme/screens/in-transit.jpg)
+
+**20:43 · Both receipts are in.** The processed weight is unchanged.
+
+![The completed route brings the total to 105 meals and five receipts. Processed weight is still 24 kg.](docs/readme/screens/delivery.jpg)
+
+</details>
+
+### 05 · Where do the scraps go?
+
+**Recovery** handles a separate batch of **8 kg of vegetable scraps**. Collection and receipt establish custody. Only confirmed processing moves the district total from **24 kg to 32 kg**. The meal count stays at **105**.
+
+![Final operations dashboard with 105 meals delivered, five receipts, 32 kg processed and two holds.](docs/readme/screens/totals.jpg)
+
+[Follow all six roles screen by screen](docs/readme/screens/README.md) · [Inspect the isolated replay test](apps/web/tests/replay.test.ts) · [See the seeded demo fixtures](apps/web/tests/showcase.test.ts)
+
+<details>
+<summary><strong>See the processing record</strong></summary>
+
+![Recovery records eight kilograms of vegetable scraps through collection, receipt and processing.](docs/readme/screens/recovery.jpg)
+
+</details>
+
+### On a phone
+
+Choose a role, inspect the estimate and review a NOVA proposal. These are mobile browser captures of the same public demo.
+
+<p align="center">
+  <img width="31%" src="docs/readme/screens/mobile-roles.jpg" alt="Mobile web role picker">
+  <img width="31%" src="docs/readme/screens/mobile-kitchen.jpg" alt="Mobile web dinner estimate">
+  <img width="31%" src="docs/readme/screens/mobile-nova.jpg" alt="Mobile web NOVA confirmation">
+</p>
+
+## When plans change
+
+**Try breaking the route.** Accept the trip as Volunteer 1, enter a reason and cancel before pickup. The old driver loses pickup permission. The dispatcher must check that the route still fits before assigning a replacement.
+
+![Cancellation revokes the first claim. Admin checks feasibility before Volunteer 2 takes over. Pickup adds zero delivered meals.](docs/readme/motion/reassign.gif)
+
+The timing matters. If traffic delays the van **after** B has signed for 30 meals, its receipt stays valid. The remaining 15 go on hold. [Read the regression test](apps/web/tests/replay.test.ts#L116).
+
+| What goes wrong | Expected behavior | Evidence |
+| --- | --- | --- |
+| Handling evidence is missing | The batch stays on hold. | [Review checks](apps/web/tests/replay.test.ts#L186) |
+| A request changes during allocation | Both stops roll back together. | [Version conflict](apps/web/tests/replay.test.ts#L86) |
+| A receipt is submitted again | Count the delivery once. | [Authenticated workflow](backend/test/workflow.test.ts#L106) |
+| A user lacks active membership | Reject the protected request. | [Access checks](backend/test/workflow.test.ts#L92) |
+| There is too little dinner history | Ask the kitchen for comparable records. | [Forecast tests](backend/test/workflow.test.ts#L150) |
+| The demo model fails its integrity check | Skip the artifact and use history when available. | [Artifact checks](backend/test/ml.test.ts#L48) · [Predictor](backend/src/ml/predict.ts) |
+| Bedrock denies access or times out | Limit attempts and return a provider error. Manual controls remain available. | [Provider tests](backend/test/nova.test.ts#L145) |
+| A load is rejected or disposed of | Keep it out of processed weight. | [Recovery tests](apps/web/tests/replay.test.ts#L127) |
+
 ## Model evidence
+
+**Why does the website show 172 diners while the model example shows 160?** The public demo uses a fixed illustrative forecast so anyone can replay the same decisions. The experiment below runs a trained model against a separate synthetic kitchen.
+
+| Where you are | Forecast method | Example for 200 registrations |
+| --- | --- | --- |
+| Public web demo | Simulated comparable dinners | 172 diners, eight on standby |
+| Partner backend by default | Recorded attendance from at least three earlier comparable services in the same meal slot | Depends on the kitchen’s records |
+| Opt-in ML browser example | Gradient Boosting with five fictional dinners and clear weather | 160 portions, seven on standby |
+
+![A grid of 200 places shows 160 portions in the first batch, capacity for seven extra portions and 33 places outside the plan.](docs/readme/motion/portions.gif)
+
+### Ask NOVA about a saved forecast
+
+> What if I prepare 190 portions?
+
+![NOVA retrieves the saved forecast and compares 190 with the estimate of 160 and upper bound of 177.](docs/readme/motion/nova.gif)
+
+The saved estimate is **160**, with a range of **143–177**. Preparing 190 would put the kitchen **30 above the estimate** and **13 above the upper end**. A what-if leaves the plan unchanged. The difference is hypothetical until the kitchen records actual demand.
+
+NOVA can retrieve past dinners, explain the estimate and answer questions such as *“Kitchen mein food waste kaise kam karein?”* The backend handles known questions and calculations directly. When enabled, Amazon Nova Lite through Bedrock can interpret other requests. An authorized person must confirm a proposed change before it expires.
+
+### What the model learned in simulation
 
 **What changes if the forecast calls for rain?** Keep the menu, date, registrations and service history fixed.
 
@@ -90,11 +241,6 @@ The browser fixture estimates **150** in rain, ten fewer than in clear weather. 
 ![On 2,457 synthetic test services, mean absolute error was 14.005 portions for the attendance median and 10.516 for Gradient Boosting.](docs/readme/motion/error.gif)
 
 **How to read the result.** On the synthetic holdout, the exported model missed demand by about **10.5 portions per service** on average, compared with **14.0** for the attendance median. That is a **24.91% reduction in mean absolute error**. No real kitchen data was used to train the model or establish a waste reduction claim.
-
-| Forecast path | When it runs |
-| --- | --- |
-| Recorded attendance | Default. Requires at least three earlier comparable services with actuals in the same meal slot. |
-| Gradient Boosting | Explicitly enabled fictional kitchen. Node loads a checksum-verified JSON artifact. The historical fallback remains available. |
 
 <details>
 <summary><strong>Inspect the experiment, alternatives and uncertainty</strong></summary>
@@ -117,25 +263,54 @@ The team selected the lowest validation error among candidates that could be exp
 
 </details>
 
+## What you can verify
+
+| Environment | Scope |
+| --- | --- |
+| [Hosted web demo](https://nourvia-web.amplify.app/demo/) | Six roles share a simulated browser session. The screenshots document this path. |
+| [Partner application](https://nourvia-web.amplify.app/partner-access/) | Cognito registration, email confirmation and sign-in were exercised with a kitchen account. Protected workflows require an authorized membership. |
+| [Local Bedrock test](docs/ai/AI_SETUP.md) | Nova Lite returned parsed responses in an authorized test account. Production inference remains unverified. |
+| [ML experiment](docs/ML_JUDGE_SUMMARY.md) | The exported model ran against synthetic services. Real kitchen performance and waste reduction still need a field pilot. |
+
 ## Architecture
 
 ![An animated stack traces a browser request through API Gateway and Lambda to DynamoDB. The workflow also uses S3, Location, an optional Bedrock provider and a forecast provider.](docs/readme/motion/stack.gif)
 
-**Next.js and Three.js** present the public story and role workspaces. The TypeScript backend runs on **AWS Lambda** behind API Gateway. It checks the Cognito access token, active membership, role, organization and service area. The workflow rechecks permissions and record versions when a proposal is confirmed.
+The public replay keeps fictional state in the browser. The diagram shows the partner API deployment.
+
+**AWS Amplify** hosts the web app. **Next.js and Three.js** present the public story and role workspaces. The TypeScript backend runs on **AWS Lambda** behind API Gateway. It checks the Cognito access token, active membership, role, organization and service area. The workflow rechecks permissions and record versions when a proposal is confirmed.
 
 | Boundary | What it protects |
 | --- | --- |
+| Cognito, API Gateway and Lambda | Authenticate the caller and enforce organization and role checks |
 | DynamoDB conditional transactions | Concurrent reservations, receipt retries and stale actions |
 | Private S3 uploads | Short-lived evidence transfers, separate from API bearer credentials |
 | Amazon Location | Travel estimates for dispatch feasibility |
 | NOVA and Bedrock Converse | Optional interpretation and photo observations under backend controls |
 | Forecast provider | Recorded-history forecasts and a separate synthetic ML demonstration |
 
+CloudFormation defines the backend resources. The Lambda log group in CloudWatch helps operators trace a request by correlation ID. A successful tool read and a successful model call are separate events.
+
 [API contract](backend/openapi.json) · [Routes](backend/docs/api-routes.md) · [NOVA design](docs/ai/AI_ARCHITECTURE.md) · [ML integration](docs/ML_NOVA_INTEGRATION.md) · [Infrastructure](backend/aws/production.json)
+
+## A pilot for one campus
+
+A campus dining operator could start with one kitchen, one dinner slot and two nearby shelters. The kitchen already knows registrations. The first job is to record how many people it actually served and how many left without a meal.
+
+| Phase | What the team would do | How to judge it |
+| --- | --- | --- |
+| Establish a baseline | Weigh edible leftovers and record served and unmet demand for comparable dinners. | Track grams left over per meal served and the share of demand unmet. |
+| Test the forecast | Show the cook a suggested first batch and let them override it. | Compare with the baseline. Check whether smaller batches left more people unserved. |
+| Test redistribution | Offer eligible surplus to participating shelters and collect receipts. | Track confirmed meals, missed windows and time from offer to receipt. |
+| Decide whether to expand | Review food costs, staff time, transport and hosting with the operator. | Expand only if measured benefits justify the cost without worsening service. |
+
+**Proposed business model.** An institution could pay a subscription per kitchen for planning, coordination and reporting. Shelter and volunteer access would stay free. Pricing, adoption and savings are hypotheses for the pilot.
+
+**Roadmap.** Validate the forecast against consented kitchen records, compare it with the attendance baseline, then test a second campus with different menus and service times. Keep prevented waste, donated meals and processed kilograms separate in every report.
 
 ## Run locally
 
-Use Node.js 24 and npm. Start from the repository root with the web configuration in mock mode.
+Use Node.js 24 and npm. Start in the repository root. The dedicated demo route works without partner credentials. Leave the existing API configuration untouched.
 
 ```sh
 cd apps/web
@@ -143,7 +318,7 @@ npm ci
 npm run dev
 ```
 
-Open [the local website](http://127.0.0.1:3000), select **Launch Interactive Demo** and choose a role. Use **How it works** to explore portion planning, evidence and shelter allocation. The public walkthrough uses illustrative numbers. For the trained model, run the separate fixture below.
+Open [the local role picker](http://127.0.0.1:3000/demo/) or select **Launch Interactive Demo** on the [homepage](http://127.0.0.1:3000/). Use **How it works** to explore portion planning, evidence and shelter allocation. The public walkthrough uses illustrative numbers. For the trained model, run the separate fixture below.
 
 <details>
 <summary><strong>Run the trained model and the browser replay</strong></summary>
@@ -175,6 +350,7 @@ With backend dependencies installed, start the local API from the root.
 
 ```sh
 cd backend
+npm ci
 npm run ai:local
 ```
 
@@ -204,7 +380,26 @@ Live Nova Lite inference was exercised locally with a test account. Production a
 
 ## Engineering guide
 
-The Android client includes a native API bridge and an interactive demo. Use the Android build guide in the checkout for device setup. The commands above run the web client.
+<details>
+<summary><strong>Run the regression tests with Node.js 24</strong></summary>
+
+From the repository root, install dependencies in each project and run its suite. The optional live Bedrock check has a separate opt-in.
+
+```sh
+cd backend
+npm ci
+npm test
+cd ../apps/web
+npm ci
+npm run typecheck
+npm run lint
+npm test
+npm run build
+```
+
+</details>
+
+The Android client includes a native API bridge and an interactive demo. See the [Android overview](apps/android/README.md) and [device build guide](apps/android/BUILD.md). The commands above run the web client.
 
 <details>
 <summary><strong>Test and reproduce the model</strong></summary>
@@ -258,6 +453,13 @@ The [OpenAPI document](backend/openapi.json) defines all request schemas and rol
 
 </details>
 
+## Team
+
+- [Amal Bajpayee](https://github.com/AmalBajpayee09) — web experience, partner sign-in, NOVA integration, forecasting demos and visual documentation.
+- [@0xnu11byte](https://github.com/0xnu11byte) — backend, AWS infrastructure and Android client.
+
+[Project contributors](https://github.com/0xnu11byte/Nourvia/graphs/contributors)
+
 ## Sources
 
 Global figures checked against publications available in December 2026.
@@ -267,3 +469,7 @@ Global figures checked against publications available in December 2026.
 - [FAO · The State of Food Security and Nutrition in the World 2026](https://www.fao.org/newsroom/detail/sofi-2026--hunger-not-inevitable--fao-says-as-global-hunger-report-shows-progress/) — the 2025 estimate of hunger prevalence.
 
 The kitchen scenarios are demonstrations. The global estimates describe different populations and years. They cannot tell us how many meals this project has saved.
+
+![In the River District replay, two shelters confirmed 45 meals. The recovery partner processed 8 kg of vegetable scraps separately.](docs/readme/motion/closing.gif)
+
+**[Plan a dinner in Nourvia](https://nourvia-web.amplify.app/demo/)** · [Software license](LICENSE) · [World map attribution](docs/readme/atlas-license.txt) · [Back to top](#nourvia)
