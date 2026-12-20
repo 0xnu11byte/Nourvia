@@ -74,9 +74,7 @@ A shelter can have room for 80 meals and need none. A volunteer can have 45 meal
 [Open the demo](https://nourvia-web.amplify.app/demo/) and switch roles in **one tab**. No account is required. The screenshots below come from the public web demo. Its records, routes and clock are fictional. Use **Reset** to replay the example.
 
 <details>
-<summary>
-  <img alt="Meet the six teams and choose a workspace" src="https://img.shields.io/badge/Meet_the_six_teams-Choose_a_workspace-0D9488?style=for-the-badge">
-</summary>
+<summary><h1><kbd>👥 Meet the six teams and choose a workspace</kbd></h1></summary>
 
 ![Six role-specific workspaces from kitchen planning to material processing.](docs/readme/motion/roles.gif)
 
