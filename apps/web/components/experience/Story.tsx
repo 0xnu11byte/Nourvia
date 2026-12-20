@@ -48,7 +48,7 @@ const steps = [
 const titles = [
   "",
   "Know what to prepare before cooking begins.",
-  "Avoid cooking every portion upfront.",
+  "Prepare with greater confidence.",
   "Every surplus batch starts with evidence.",
   "Match available food with actual need.",
   "When plans change, the network adapts.",
@@ -231,7 +231,7 @@ export default function Story() {
           <Logo />
           <nav className={menu ? "open" : ""} onClick={() => toggle(false)}>
             <button onClick={() => jump(1)}>Ecosystem</button>
-            <a href="#technology">How it works</a>
+            <a href="#technology">Technology</a>
             <a href="#impact">Impact</a>
             <a href="#partners">Partners</a>
           </nav>
@@ -252,16 +252,16 @@ export default function Story() {
             {!step ? (
               <>
                 <small>
-                  <i /> Food waste prevention & rescue
+                  <i /> AI-powered food intelligence
                 </small>
                 <h1>
-                  Waste less food.
+                  Every meal.
                   <br />
-                  <em>Feed more people.</em>
+                  <em>Intelligently planned.</em>
                 </h1>
                 <p>
-                  Nourvia helps kitchens plan how much to cook and connects
-                  surplus meals with shelters before the pickup window closes.
+                  Forecast demand, prevent food waste, coordinate redistribution
+                  and track recovery in one connected platform.
                 </p>
                 <div className="actions">
                   <button className="lime" onClick={() => jump(1)}>
@@ -315,8 +315,8 @@ export default function Story() {
                       <i style={{ width: demand / 2 + "%" }} />
                       <i style={{ width: "4%" }} />
                     </div>
-                    <b>{demand} to start · capacity for 8 more</b>
-                    <p>Keep the reserve uncooked until you need it.</p>
+                    <b>{demand + 8} planned, including 8 reserve</b>
+                    <p>A serving plan, not a measured saving.</p>
                   </>
                 )}
                 {step === 3 && (

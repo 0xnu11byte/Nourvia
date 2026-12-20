@@ -28,7 +28,7 @@ export const orgs: Organization[] = [
   id,
   name:
     i < 3
-      ? "Community Shelter " + id
+      ? ["Harbour Night Shelter (A)", "Hope Community Kitchen (B)", "Bridge Family Shelter (C)"][i]
       : [region.donor, "Central Campus Kitchen", "GreenLoop Recovery"][i - 3],
   zone: region.name,
   verified: true,
@@ -57,8 +57,8 @@ export const sample: Donation = {
   unit: "Meals",
   diet: "Vegetarian",
   cookedAt: "19:30",
-  handling: "Hot holding · simulated log attached, 65 °C",
-  packaging: "Individual sealed boxes",
+  handling: "Simulated catering log: held at 65 °C since 19:30; unserved, sealed portions",
+  packaging: "Individually sealed meal boxes · insulated carrier",
   location: region.donor,
   evidenceKey: "/p1.webp",
   manual: false,
@@ -66,10 +66,13 @@ export const sample: Donation = {
 export function seed(): State {
   return {
     clock: 0,
-    history: [14, 15, 16].map((day) => ({
-      date: "2026-12-" + day,
+    history: [
+      [7, 168], [8, 175], [9, 171], [10, 176], [11, 173],
+      [14, 169], [15, 170], [16, 174],
+    ].map(([day, served]) => ({
+      date: "2026-12-" + String(day).padStart(2, "0"),
       slot: "Dinner",
-      served: 155 + day,
+      served,
     })),
     drivers: ["V1", "V2"].map((id) => ({
       ...record(id),
@@ -84,9 +87,9 @@ export function seed(): State {
     requests: ["A", "B", "C"].map((id, i) => ({
       ...record(id),
       org: id,
-      requested: [20, 80, 15][i],
+      requested: [20, 70, 15][i],
       received: [20, 40, 0][i],
-      reserved: i === 1 ? 10 : 0,
+      reserved: 0,
       capacity: 80,
       diet: "Vegetarian",
       urgency: 2,

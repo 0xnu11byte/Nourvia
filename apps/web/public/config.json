@@ -1,0 +1,7 @@
+﻿{
+    "mode":  "api",
+    "region":  "eu-north-1",
+    "userPoolId":  "eu-north-1_IS6lA0xKq",
+    "userPoolClientId":  "6odonak8hqtr0edars40c9h4gv",
+    "apiUrl":  "https://4lk8jc64r2.execute-api.eu-north-1.amazonaws.com"
+}

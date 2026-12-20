@@ -57,7 +57,7 @@ try {
     await page.waitForTimeout(300);
   };
   const role = async (r) => {
-    const target = "/demo/" + r + "/";
+    const target = r === "kitchen" ? "/demo/" : "/demo/" + r + "/";
     await page.locator('nav a[href="' + target + '"]').click();
     await page.waitForURL("**" + target);
   };
@@ -73,9 +73,6 @@ try {
     await page.waitForURL("**/" + target + "/");
     if (target !== "demo") await page.goBack();
   }
-  await page.getByRole("heading", { name: "Choose a workspace." }).waitFor();
-  await page.getByRole("button", { name: /kitchen/i }).click();
-  await page.waitForURL("**/demo/kitchen/");
   await page.getByRole("heading", { name: "Dinner planning" }).waitFor();
   await click("Estimate demand");
   await check("172 diners");

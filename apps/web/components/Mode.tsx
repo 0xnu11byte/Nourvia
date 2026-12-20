@@ -3,8 +3,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import type { Config } from "@/lib/cognito";
-import { Provider } from "./shared";
 import { isDemoPath } from "@/lib/demoPaths";
+import { Provider } from "./shared";
 const Live = dynamic(() => import("./Live"), {
   ssr: false,
   loading: () => <p role="status">Opening secure workspace…</p>,

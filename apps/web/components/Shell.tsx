@@ -2,6 +2,7 @@
 import { motion, useReducedMotion } from "motion/react";
 import { PanelLeft } from "lucide-react";
 import { region } from "@/lib/region";
+import { demoPath } from "@/lib/demoPaths";
 
 import { useState, ComponentType } from "react";
 import Link from "next/link";
@@ -11,7 +12,6 @@ import { RotateCcw, Wifi, WifiOff, Clock3, ArrowLeftRight } from "lucide-react";
 import { Role } from "@/lib/types";
 import { roles, titles, time } from "@/lib/fixtures";
 import { useDemo, Logo, icons, PanelProps } from "./shared";
-import { demoPath } from "@/lib/demoPaths";
 export default function Shell({
   role,
   Panel,
@@ -61,9 +61,9 @@ export default function Shell({
             );
           })}
         </nav>
-        <Link href="/partner-access/" aria-label="Demo sign-in">
+        <Link href="/partner-access/" aria-label="Partner sign-in">
           <ArrowLeftRight size={18} />
-          <span>Demo sign-in</span>
+          <span>Partner sign-in</span>
         </Link>
       </aside>
       <div className="desk">

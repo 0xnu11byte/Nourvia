@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { roles, titles } from "@/lib/fixtures";
 import { api } from "@/lib/api";
-import { Logo, icons } from "@/components/shared";
 import { demoPath } from "@/lib/demoPaths";
+import { Logo, icons } from "@/components/shared";
 const purpose = [
   "Estimate demand, adjust servings and record leftovers.",
   "Document surplus and submit a batch for human review.",

@@ -27,8 +27,10 @@ export default async function DemoRole({
   params: Promise<{ role: string }>;
 }) {
   const { role } = await params;
+
   if (!Object.hasOwn(workspaces, role)) notFound();
 
   const Workspace = workspaces[role as keyof typeof workspaces];
+
   return <Workspace />;
 }

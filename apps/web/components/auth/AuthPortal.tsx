@@ -220,11 +220,9 @@ export default function AuthPortal({
             <Link href="/" className="auth-home">
               <ArrowLeft size={16} /> Home
             </Link>
-            {preview && (
-              <Link href="/demo/" className="auth-demo-link">
-                Explore demo <ArrowRight size={15} />
-              </Link>
-            )}
+            <Link href="/demo/" className="auth-demo-link">
+              Explore demo <ArrowRight size={15} />
+            </Link>
           </header>
           <div className="auth-content">
             {preview && (

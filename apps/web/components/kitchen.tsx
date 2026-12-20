@@ -1,11 +1,11 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { demoPath } from "@/lib/demoPaths";
 import { features } from "@/lib/fixtures";
 import { useDemo, Field, PanelProps, Stats, Empty, Badge } from "./shared";
 import { Button } from "./ui/button";
 import { estimateDemand } from "@/lib/api";
-import { demoPath } from "@/lib/demoPaths";
 const Chart = dynamic(() => import("./chart"), {
   ssr: false,
   loading: () => <div className="skeleton" />,
