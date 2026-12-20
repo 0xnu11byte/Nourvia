@@ -6,6 +6,7 @@
 
 Nourvia helps kitchens estimate demand, connects donors with shelters that still need meals, and tracks each handoff until the receiving team confirms what arrived.
 
+[![Demo video](https://img.shields.io/badge/demo-video-ff0000?logo=youtube&logoColor=white)](https://youtu.be/MXaBB-uKZY8)
 [![Interactive Demo](https://img.shields.io/badge/Launch-Interactive_Demo-0D9488?logo=rocket&logoColor=white)](https://nourvia-web.amplify.app/demo/)
 [![Website](https://img.shields.io/badge/Visit-Website-2563EB?logo=googlechrome&logoColor=white)](https://nourvia-web.amplify.app/)
 [![Android Release](https://img.shields.io/badge/Android-v0.2.0-3DDC84?logo=android&logoColor=white)](https://github.com/0xnu11byte/Nourvia/releases/tag/v0.2.0)
