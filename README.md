@@ -4,7 +4,11 @@
 
 **A kitchen needs to know how much to cook. A shelter needs to know what will arrive, and when.** Nourvia helps both teams make those decisions while there is still time to act.
 
-[Run the demo](#run-locally) · [Follow a delivery](#the-driver-cancels) · [Explore NOVA](#nova) · [Inspect the model](#model-evidence) · [Architecture](#architecture) · [Read without motion](docs/readme/README.md)
+[![Demo video](https://img.shields.io/badge/demo-video-ff0000?logo=youtube&logoColor=white)](https://youtu.be/)
+[![Live web app](https://img.shields.io/badge/live-web%20app-0b7a6f)](https://nourvia-web.amplify.app/)
+[![Android APK](https://img.shields.io/badge/Android-APK-3ddc84?logo=android&logoColor=white)](https://github.com/0xnu11byte/Nourvia/releases)
+[![Licence: AGPL-3.0](https://img.shields.io/badge/licence-AGPL--3.0-blue)](https://github.com/0xnu11byte/Nourvia/blob/main/LICENSE)
+[![Built on AWS](https://img.shields.io/badge/built%20on-AWS-ff9900?logo=amazonwebservices&logoColor=white)](https://github.com/0xnu11byte/Nourvia/tree/main#architecture)
 
 ## Where food goes to waste
 
