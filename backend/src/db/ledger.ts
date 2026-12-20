@@ -94,6 +94,14 @@ export class DynamoLedger implements Ledger {
     );
   }
   async commit(changes: Change[]) {
+    if (changes.length === 0) return;
+    if (changes.length > 100) {
+      throw new DomainError(
+        400,
+        "invalid_batch",
+        "Cannot commit more than 100 items in a single transaction."
+      );
+    }
     try {
       await this.call("TransactWriteItems", {
         TransactItems: changes.map(({ row, expect }) => ({
@@ -113,10 +121,9 @@ export class DynamoLedger implements Ledger {
     } catch (error: any) {
       if (
         error?.name === "TransactionCanceledException" &&
-        (!error.CancellationReasons?.length ||
-          error.CancellationReasons.some((r: Fields) =>
-            CONFLICT_CODES.has(r.Code)
-          ))
+        error.CancellationReasons?.some((r: Fields) =>
+          CONFLICT_CODES.has(r.Code)
+        )
       ) {
         throw new DomainError(
           409,
