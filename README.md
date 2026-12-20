@@ -190,7 +190,7 @@ The animation follows **this batch alone**. The dashboard already contains 60 de
 
 ### On a phone
 
-Choose a role, inspect the estimate and review a NOVA proposal. These are mobile browser captures of the same public demo.
+Choose a role, inspect the estimate and review a NOVA proposal.
 
 <p align="center">
   <img width="31%" src="docs/readme/screens/mobile-roles.jpg" alt="Mobile web role picker">
@@ -466,8 +466,8 @@ The [OpenAPI document](backend/openapi.json) defines all request schemas and rol
 
 - [Amal Bajpayee](https://github.com/AmalBajpayee09) — web experience, partner sign-in, NOVA integration, forecasting demos and visual documentation.
 - [Gaurav Pratap](https://github.com/0xnu11byte) — backend, AWS infrastructure and Android client.
-- [Ayush Kumar Gupta](https://github.com/GuptaAyu) — technical documentation, project research and workflow analysis.
-- [Aman Patidar](https://github.com/18-aman) — project documentation, feature walkthroughs and demonstration materials.
+- [Ayush Kumar Gupta](https://github.com/GuptaAyu) — database design, technical documentation, project research and workflow analysis.
+- [Aman Patidar](https://github.com/18-aman) — machine learning research, model evaluation, project documentation and feature walkthroughs.
 
 [Project contributors](https://github.com/0xnu11byte/Nourvia/graphs/contributors)
 
