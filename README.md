@@ -98,7 +98,7 @@ Choose **Kitchen → Estimate demand**. Central Campus Kitchen has 200 registrat
 **What actually went to waste?** We cannot tell from registrations. After dinner, the kitchen records how many portions it cooked, served and had left, plus any demand it could not meet.
 
 <details>
-<summary><strong>Ask NOVA to prepare a plan</strong></summary>
+<summary><kbd><strong>✨ Ask NOVA to prepare a plan</strong></kbd></summary>
 
 Open **NOVA → Help plan 200 dinner registrations**. Check the date, menu and headcount before choosing **Confirm action** or **Discard**. You can leave the proposal unconfirmed and continue the tour.
 
@@ -115,7 +115,7 @@ Riverside Catering offers 45 vegetarian meals. These come from a **separate dono
 **Admin** checks the handling record, packaging, pickup cutoff and receiving deadline. A photo alone cannot establish food safety. In this replay, batch **#50** has the required evidence. Two older batches stay on hold.
 
 <details>
-<summary><strong>See what the reviewer checks before dispatch</strong></summary>
+<summary><kbd><strong>🔍 See what the reviewer checks before dispatch</strong></kbd></summary>
 
 ![An administrator checks handling records, a pickup cutoff and the partner deadline for batch 50.](docs/readme/screens/review.jpg)
 
@@ -136,7 +136,7 @@ The first pickup permission is revoked. **Admin** rechecks the route and assigns
 ![Volunteer 2 carries 45 meals on the way to Shelter B at 20:15.](docs/readme/screens/pickup.jpg)
 
 <details>
-<summary><strong>Inspect the original route and the revoked pickup</strong></summary>
+<summary><kbd><strong>🗺️ Inspect the original route and the revoked pickup</strong></kbd></summary>
 
 ![The proposed route assigns 30 meals to B and 15 to C. A has no open demand.](docs/readme/screens/routing.jpg)
 
@@ -161,7 +161,7 @@ The animation follows **this batch alone**. The dashboard already contains 60 de
 *Shelter C closes its request with 15 meals. A repeated confirmation cannot add those meals again.*
 
 <details>
-<summary><strong>Compare the dashboard after each stop</strong></summary>
+<summary><kbd><strong>📊 Compare the dashboard after each stop</strong></kbd></summary>
 
 **20:27 · The trip is still open.** B has its meals and 15 remain in transit.
 
@@ -182,7 +182,7 @@ The animation follows **this batch alone**. The dashboard already contains 60 de
 [Follow all six roles screen by screen](docs/readme/screens/README.md) · [Inspect the isolated replay test](apps/web/tests/replay.test.ts) · [See the seeded demo fixtures](apps/web/tests/showcase.test.ts)
 
 <details>
-<summary><strong>See the processing record</strong></summary>
+<summary><kbd><strong>♻️ See the processing record</strong></kbd></summary>
 
 ![Recovery records eight kilograms of vegetable scraps through collection, receipt and processing.](docs/readme/screens/recovery.jpg)
 
@@ -252,7 +252,7 @@ The browser fixture estimates **150** in rain, ten fewer than in clear weather. 
 **How to read the result.** On the synthetic holdout, the exported model missed demand by about **10.5 portions per service** on average, compared with **14.0** for the attendance median. That is a **24.91% reduction in mean absolute error**. No real kitchen data was used to train the model or establish a waste reduction claim.
 
 <details>
-<summary><strong>Inspect the experiment, alternatives and uncertainty</strong></summary>
+<summary><kbd><strong>🧪 Inspect the experiment, alternatives and uncertainty</strong></kbd></summary>
 
 Eight simulated kitchens over 730 days produced 17,520 service records. Excluding 1,284 observations where stockouts obscured demand left **16,236 labels**. Demand combines portions served with recorded unmet requests. The chronological split used 11,299 training, 1,669 validation, 811 calibration and 2,457 test examples.
 
@@ -330,7 +330,7 @@ npm run dev
 Open [the local role picker](http://127.0.0.1:3000/demo/) or select **Launch Interactive Demo** on the [homepage](http://127.0.0.1:3000/). Use **How it works** to explore portion planning, evidence and shelter allocation. The public walkthrough uses illustrative numbers. For the trained model, run the separate fixture below.
 
 <details>
-<summary><strong>Run the trained model and the browser replay</strong></summary>
+<summary><kbd><strong>🚀 Run the trained model and the browser replay</strong></kbd></summary>
 
 From the repository root, try the packaged model without retraining.
 
@@ -353,7 +353,7 @@ Open NOVA and try **Show my past dinner services**, **Explain this forecast** an
 </details>
 
 <details>
-<summary><strong>Test NOVA with local records or opt into Bedrock</strong></summary>
+<summary><kbd><strong>🤖 Test NOVA with local records or opt into Bedrock</strong></kbd></summary>
 
 With backend dependencies installed, start the local API from the root.
 
@@ -390,7 +390,7 @@ Live Nova Lite inference was exercised locally with a test account. Production a
 ## Engineering guide
 
 <details>
-<summary><strong>Run the regression tests with Node.js 24</strong></summary>
+<summary><kbd><strong>🧪 Run the regression tests with Node.js 24</strong></kbd></summary>
 
 From the repository root, install dependencies in each project and run its suite. The optional live Bedrock check has a separate opt-in.
 
@@ -411,7 +411,7 @@ npm run build
 The Android client includes a native API bridge and an interactive demo. See the [Android overview](apps/android/README.md) and [device build guide](apps/android/BUILD.md). The commands above run the web client.
 
 <details>
-<summary><strong>Test and reproduce the model</strong></summary>
+<summary><kbd><strong>🔬 Test and reproduce the model</strong></kbd></summary>
 
 Use Python 3.11+ in an isolated environment. Run training in a clean checkout because it regenerates artifacts and reports.
 
@@ -429,7 +429,7 @@ Review metrics and the SHA-256 digest before syncing the exported model to the b
 </details>
 
 <details>
-<summary><strong>Partner access and API conventions</strong></summary>
+<summary><kbd><strong>🔑 Partner access and API conventions</strong></kbd></summary>
 
 Partners register at `/register/`, confirm a six-digit email code and sign in at `/partner-access/`. Administrators are provisioned separately. The challenge route handles temporary passwords and configured software MFA.
 
@@ -451,7 +451,7 @@ The [OpenAPI document](backend/openapi.json) defines all request schemas and rol
 </details>
 
 <details>
-<summary><strong>Configure an API deployment</strong></summary>
+<summary><kbd><strong>⚙️ Configure an API deployment</strong></kbd></summary>
 
 1. Review the existing stack, region, execution role, allowed frontend origin and budget. Check the proposed infrastructure changes before deployment.
 2. Build the static export with `npm run build` in `apps/web`. Serve the contents of `out/` at the site root. Configure the public `config.json` with API mode, the stack endpoint without `/docs`, and the intended NOVA setting. Keep credentials out of this file.
@@ -465,7 +465,9 @@ The [OpenAPI document](backend/openapi.json) defines all request schemas and rol
 ## Team
 
 - [Amal Bajpayee](https://github.com/AmalBajpayee09) — web experience, partner sign-in, NOVA integration, forecasting demos and visual documentation.
-- [@0xnu11byte](https://github.com/0xnu11byte) — backend, AWS infrastructure and Android client.
+- [Gaurav Pratap](https://github.com/0xnu11byte) — backend, AWS infrastructure and Android client.
+- [Ayush Kumar Gupta](https://github.com/GuptaAyu) — technical documentation, project research and workflow analysis.
+- [Aman Patidar](https://github.com/18-aman) — project documentation, feature walkthroughs and demonstration materials.
 
 [Project contributors](https://github.com/0xnu11byte/Nourvia/graphs/contributors)
 
