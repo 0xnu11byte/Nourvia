@@ -1,3 +1,4 @@
+import FleetReplay from "./FleetReplay";
 import "maplibre-gl/dist/maplibre-gl.css";
 import maplibre, { type Map as GLMap } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
@@ -25,7 +26,37 @@ function fit(map: GLMap, points: XY[]) {
   points.forEach((p) => bounds.extend(geo(p)));
   map.fitBounds(bounds, { padding: 48, duration: 0, maxZoom: 15 });
 }
-export default function MapView({
+import Shanghai from "./Shanghai";
+export default function MapView(props: { zone?: string; driver?: string }) {
+  const [city, setCity] = useState(false);
+  const available =
+    !props.driver && (!props.zone || props.zone === region.name);
+  const activeCity = available && city;
+  return (
+    <>
+      {available && (
+        <div className="nvSwitch" role="group" aria-label="Demo map">
+          <button
+            type="button"
+            aria-pressed={!activeCity}
+            onClick={() => setCity(false)}
+          >
+            {region.name}
+          </button>
+          <button
+            type="button"
+            aria-pressed={activeCity}
+            onClick={() => setCity(true)}
+          >
+            Shanghai · City demo
+          </button>
+        </div>
+      )}
+      {activeCity ? <Shanghai /> : <District {...props} />}
+    </>
+  );
+}
+function District({
   zone = region.name,
   driver,
 }: {
@@ -306,6 +337,15 @@ export default function MapView({
         </div>
       </div>
       <div className="map" ref={ref} hidden={list || failed} />
+      {ready && !list && !failed && !driver && (
+        <FleetReplay
+          key={JSON.stringify([path, zone, status])}
+          mapRef={map}
+          zone={zone}
+          route={delivered ? path : "[]"}
+          geo={geo}
+        />
+      )}
       {failed && <p>Map unavailable · Showing stops</p>}
       {list || failed ? (
         visible.map((i) => (

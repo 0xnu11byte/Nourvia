@@ -1,0 +1,279 @@
+.nvFleet {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+.nvFleet button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: none !important;
+  border: 0;
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border-radius: 50%;
+}
+.nvFleet button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px currentColor;
+  background: color-mix(in srgb, currentColor 15%, transparent) !important;
+}
+.nvFleet button:is(:hover, :focus-visible) {
+  outline: 3px solid #102136;
+}
+.nvVan {
+  display: block;
+  position: relative;
+  width: 34px;
+  height: 19px;
+  border: 2px solid white;
+  background: currentColor;
+  border-radius: 5px 8px 8px 5px;
+  box-shadow: 0 2px 5px #091f46a1;
+  transform: rotate(var(--heading));
+  pointer-events: none;
+}
+.nvVan:before,
+.nvVan:after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  width: 6px;
+  height: 3px;
+  border-radius: 2px;
+  background: #142339;
+  box-shadow: 18px 0 #142339;
+}
+.nvVan:before {
+  top: -3px;
+}
+.nvVan:after {
+  bottom: -3px;
+}
+.nvVan i {
+  position: absolute;
+  inset: 2px 4px 2px auto;
+  width: 6px;
+  background: #142339;
+  border-radius: 1px 4px 4px 1px;
+  border-right: 2px solid #96e8fa;
+}
+.nvVan b {
+  position: absolute;
+  inset: 2px auto 2px 2px;
+  width: 15px;
+  background: #fffcf2;
+  border-radius: 2px;
+}
+.nvVan b:before {
+  content: "N";
+  display: block;
+  font: bold 10px/11px sans-serif;
+}
+.nvBar,
+.nvControls,
+.nvOptions,
+.nvBar button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.nvBar {
+  background: #101b30;
+  padding: 12px;
+  color: white;
+  border-radius: 12px;
+  gap: 12px;
+}
+.nvCaption {
+  display: grid;
+  gap: 3px;
+  padding: 0 5px;
+  font: 700 15px/1.2 system-ui;
+}
+.nvCaption small {
+  color: #bfcfe3;
+  font: 12px system-ui;
+}
+.nvControls {
+  margin-left: auto;
+}
+.nvBar button {
+  position: relative;
+  overflow: hidden;
+  justify-content: center;
+  padding: 0 11px;
+  min-height: 40px;
+  min-width: 42px;
+  border-radius: 8px;
+  background: #1c2a42;
+  border: 1px solid #39485f;
+  color: #eef5ff;
+  font: 600 13px system-ui;
+  cursor: pointer;
+}
+.nvBar button:hover {
+  border-color: #ff9148;
+}
+.nvBar button[aria-pressed="true"] {
+  background: #fafafa;
+  color: #101b30;
+}
+.nvBar button:focus-visible {
+  outline: 2px solid #ffa962;
+  outline-offset: 2px;
+}
+.nvOptions i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.nvOptions span {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+}
+.nvControls button:last-child {
+  background: #ff913e;
+  color: #101b30;
+  border: none;
+  min-width: 85px;
+}
+@media (max-width: 760px) {
+  .nvOptions,
+  .nvControls {
+    width: 100%;
+  }
+  .nvBar button {
+    flex: auto;
+    padding: 0 7px;
+  }
+  .nvCaption {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+}
+@media (max-width: 480px) {
+  .nvBar {
+    padding: 9px;
+    gap: 8px;
+  }
+  .nvOptions {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr 1fr;
+    gap: 4px;
+  }
+  .nvOptions button {
+    font-size: 11px;
+    padding: 4px;
+    gap: 3px;
+  }
+  .nvOptions i {
+    width: 6px;
+    height: 6px;
+  }
+  .nvControls {
+    flex-direction: row-reverse;
+  }
+}
+.nvSwitch {
+  display: flex;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  background: #e1e6ef;
+  padding: 4px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+.nvSwitch button {
+  background: transparent;
+  color: #15233b;
+  font: 650 14px system-ui;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.nvSwitch button[aria-pressed="true"] {
+  background: #101b30;
+  color: white;
+}
+.nvCity {
+  position: relative;
+}
+.nvCity a {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  background: #fffffff2;
+  color: #17243b;
+  padding: 3px 7px;
+  font: 11px system-ui;
+  z-index: 3;
+}
+.nvStop {
+  display: grid;
+  place-items: center;
+  color: white;
+  width: 28px;
+  height: 28px;
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px #17243b55;
+  font: bold 14px system-ui;
+}
+.nvJourney {
+  margin: 14px 0 6px;
+  font: 600 15px/1.7 system-ui;
+  color: #142139;
+}
+.nvJourney strong {
+  display: inline-block;
+  margin-left: 6px;
+  background: #e5f6ef;
+  padding: 1px 7px;
+  border-radius: 5px;
+  color: #076247;
+}
+.nvPlace {
+  position: absolute;
+  transform: translateX(-50%);
+  pointer-events: none;
+  white-space: nowrap;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: #101b30;
+  color: white;
+  font: 650 12px/1.25 system-ui;
+  box-shadow: 0 2px 6px #14233929;
+}
+.nvContext {
+  font: 14px/1.5 system-ui;
+  color: #23344c;
+  margin-top: 12px;
+}
+.nvContext summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.nvContext a {
+  text-decoration: underline;
+  color: #175590;
+}
+.nvCity {
+  container-type: inline-size;
+}
+.nvCity .map {
+  min-height: 53cqw;
+  max-height: 95cqw;
+}
